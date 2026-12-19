@@ -223,6 +223,55 @@ h1 small{display:block;font:700 15px/1.3 Nunito,sans-serif;color:#dccbff;letter-
 @keyframes fall{to{transform:translateY(105vh) rotate(560deg)}}
 @media(prefers-reduced-motion:reduce){.st.rec .disc,.rec i{animation:none}.st.rec .disc{box-shadow:0 5px 0 rgba(0,0,0,.25),0 0 0 8px rgba(255,204,51,.6)}}
 @media(max-width:600px){.opt{font-size:22px}.side .me svg{width:80px;height:76px}}
+/* ---------- Sachunterricht ---------- */
+.sachb{width:100%;background:linear-gradient(135deg,#17c08f,#0b8a9c);color:#fff;box-shadow:0 4px 0 #066673;flex-direction:column;gap:0;line-height:1.15;padding:10px 14px}
+.sachb:active{box-shadow:0 1px 0 #066673}
+.sachb small{font:800 13px/1.3 Nunito,sans-serif;opacity:.95}
+.topic{background:var(--card);border-radius:28px;padding:16px;box-shadow:0 6px 0 #0b0420;margin-top:14px}
+.topic .th{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topic .th svg.bn{width:58px;height:62px;flex:none}
+.topic h3{font:600 26px/1.1 Fredoka,sans-serif;margin:0}
+.topic .th p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.part{display:flex;align-items:center;gap:10px;text-align:left;border:3px solid var(--line);background:#fff;border-radius:20px;padding:10px 12px;min-height:72px;box-shadow:0 4px 0 var(--line)}
+.part:hover{border-color:var(--sky)}
+.part .ic{width:48px;height:48px;border-radius:50%;background:var(--c,#13b38a);color:#fff;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;flex:none}
+.part .ic svg{width:34px;height:36px}
+.part b{font:600 18px/1.15 Fredoka,sans-serif;display:block}
+.part>span:nth-child(2){display:flex;flex-direction:column;gap:2px}
+.opts.bins .opt{hyphens:manual;overflow-wrap:anywhere}
+.part .stars svg{width:16px;height:16px;fill:#e9e2d2}
+.part .stars svg.on{fill:#ffcc33}
+.part.big{grid-column:1/-1;background:#fff8d6;border-color:var(--sun);box-shadow:0 4px 0 #c79610}
+.soon{margin-top:14px;border:3px dashed #5b4a8a;border-radius:22px;padding:14px;color:#dccbff;text-align:center;font-weight:700}
+.opts.bins{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.opts.bins .opt{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 15px/1.15 Fredoka,sans-serif;padding:8px 6px}
+.opts.bins .opt svg{width:52px;height:56px}
+.opts.cats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.opts.cats .opt{font-size:20px}
+.split{font:700 18px Nunito,sans-serif;color:var(--mute);margin:4px 0 0}
+.lesson{display:grid;gap:12px;text-align:left}
+.lesson .lh{display:flex;align-items:center;gap:12px}
+.lesson .lh svg{width:70px;height:74px;flex:none}
+.lesson .lh .em{font-size:56px;line-height:1}
+.lesson h3{font:600 clamp(24px,4vw,30px)/1.1 Fredoka,sans-serif;margin:0}
+.lesson p{font:600 20px/1.55 Nunito,sans-serif;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#f3eee2;border-radius:999px;padding:4px 12px;font:700 16px Nunito,sans-serif}
+.lnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.lnav i{font-style:normal;color:var(--mute);font-weight:800}
+.wrt{font:600 clamp(26px,5vw,34px) Fredoka,sans-serif;text-align:center;width:100%;max-width:460px;padding:8px 14px;border:3px solid var(--line);border-radius:18px;margin:14px auto 8px;display:block}
+.wrt:focus{outline:none;border-color:var(--sky)}
+.kbd{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.kbd button{min-width:48px;min-height:48px;border:3px solid var(--line);background:#fff;border-radius:14px;font:600 22px Fredoka,sans-serif}
+.sgrid{display:grid;gap:3px;margin:12px auto;max-width:520px;touch-action:manipulation}
+.sgrid button{aspect-ratio:1;border:2px solid #e4dccb;background:#fff;border-radius:8px;font:600 clamp(15px,3.4vw,22px) Fredoka,sans-serif;padding:0;min-width:0}
+.sgrid button.a{background:var(--sun);border-color:#c79610}
+.sgrid button.f{background:#9fe0ff;border-color:#2fb0ff}
+.sgrid button.x{background:#ffd9b0}
+.fl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fl span{border:3px dashed #cfc6b2;border-radius:14px;padding:4px 12px;font:600 18px Fredoka,sans-serif;color:var(--mute)}
+.fl span.ok{border-style:solid;border-color:var(--ok);background:#dcf6e5;color:var(--ink)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -254,6 +303,7 @@ h1 small{display:block;font:700 15px/1.3 Nunito,sans-serif;color:#dccbff;letter-
     <button class="btn chest" id="chestb" disabled><svg><use href="#chest"/></svg><span id="chestt">Schatzkiste</span></button>
     <div class="week" id="week"></div>
     <div class="goal" id="goal"></div>
+    <button class="btn sachb" id="sachb">📚 Sachunterricht<small>Test-Training: Müll</small></button>
     <div class="sbtn"><button class="btn p" id="wardb">Laden</button><button class="btn s" id="mixb">Fehler-Jagd</button></div>
    </aside>
   </div>
@@ -271,6 +321,11 @@ h1 small{display:block;font:700 15px/1.3 Nunito,sans-serif;color:#dccbff;letter-
   <div class="tabs"><button class="tab on" data-tab="bibi">Für Bibi</button><button class="tab" data-tab="wald">Wald &amp; Effekte</button><button class="tab" data-tab="rad">Preis-Rad</button><button class="tab" data-tab="mega">Mega ✨</button></div>
   <div id="wbody"></div>
  </section>
+ <section id="sach" hidden><div class="stage">
+  <div class="top"><button class="btn d" id="sback">← Zurück</button><h2 id="stitle">Sachunterricht</h2></div>
+  <div class="dots" id="sdots"></div>
+  <div id="sbody"></div>
+ </div></section>
 </div>
 <div id="ov"></div><div id="confetti"></div>
 
@@ -472,14 +527,19 @@ let TTS=null,DICT=null,VO=null;
 const pickVoice=()=>{try{const v=speechSynthesis.getVoices();VO=v.find(x=>x.lang==='de-AT')||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let warned=0;
-const noSound=()=>{if(!warned){warned=1;toast('Ton geht hier nicht. Öffne das Spiel in Chrome.')}};
+const noSound=()=>{if(!warned){warned=1;toast('Kein Ton? Am Tablet: Einstellungen → Sprachausgabe → Google, Deutsch laden.')}setTimeout(()=>warned=0,8000)};
+function cloudSay(t,rate){if(TTS){TTS.speak(t,{language:'de',rate:rate||.9}).catch(e=>{if(!(e&&e.code==='busy'))noSound()});return true}return false}
 function say(t,rate){
- if(!VO)pickVoice();
- if(VO){browserSay(t,rate);return}
- if(TTS){TTS.speak(t,{language:'de',rate:rate||.9}).catch(e=>{if(e&&e.code==='busy')return;if('speechSynthesis' in window)browserSay(t,rate);else noSound()});return}
- if('speechSynthesis' in window)browserSay(t,rate);else noSound()}
-function browserSay(t,rate){try{const s=window.speechSynthesis,go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang=VO?VO.lang:'de-DE';if(VO)u.voice=VO;u.rate=rate?rate*.95:.85;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};s.resume();s.speak(u)};
- if(s.speaking||s.pending){s.cancel();setTimeout(go,60)}else go()}catch(e){noSound()}}
+ if(!t)return;
+ if('speechSynthesis' in window){if(!VO)pickVoice();browserSay(t,rate,()=>{if(!cloudSay(t,rate))noSound()});return}
+ if(!cloudSay(t,rate))noSound()}
+function browserSay(t,rate,fail){try{const s=window.speechSynthesis;let started=false;
+ if(s.speaking||s.pending)s.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang=VO?VO.lang.replace('_','-'):'de-DE';if(VO)u.voice=VO;u.rate=rate?rate*.95:.85;
+ u.onstart=()=>{started=true};
+ u.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return;if(!started){started=true;fail&&fail()}};
+ if(s.paused)s.resume();s.speak(u);
+ setTimeout(()=>{if(!started&&!s.speaking){started=true;try{s.cancel()}catch(x){}if(VO){VO=null;const u2=new SpeechSynthesisUtterance(t);u2.lang='de-DE';u2.rate=u.rate;u2.onstart=()=>{started=2};s.speak(u2);setTimeout(()=>{if(started!==2&&!s.speaking)fail&&fail()},1500)}else fail&&fail()}},1500)}catch(e){fail&&fail()}}
 function makeSR(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
  let rec=null,want=false,stopRes=null;const hP=[],hF=[],hS=[],emit=(a,x)=>a.forEach(f=>f(x));
@@ -694,7 +754,7 @@ function startRound(id,text){
  $('#gtitle').textContent=id==='mix'?'Fehler-Jagd':id==='check'?'Start-Check':SID[id].name;
  show('game');renderQ();
 }
-function show(w){['home','game','ward'].forEach(k=>$('#'+k).hidden=k!==w);window.scrollTo(0,0);if(w==='home')renderHome()}
+function show(w){['home','game','ward','sach'].forEach(k=>$('#'+k).hidden=k!==w);window.scrollTo(0,0);if(w==='home')renderHome()}
 function dots(){$('#dots').innerHTML=R.qs.map((_,i)=>`<i class="${R.res[i]===true?'ok':R.res[i]===false?'bad':i===R.i?'cur':''}"></i>`).join('')}
 const spkB=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Vorlesen"><svg><use href="#spk"/></svg></button>`;
 
@@ -1049,12 +1109,14 @@ function parents(){
 }
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,b.dataset.slow?.6:undefined);
  const st=e.target.closest('.st');if(st)startRound(ST[+st.dataset.i].id);
  const g=e.target.closest('[data-go]');if(g)startRound(g.dataset.go)});
 $('#back').onclick=()=>{if(RV&&RV.state==='rec'&&DICT)DICT.stop().catch(()=>{});show('home')};
 $('#back2').onclick=()=>show('home');
 $('#mixb').onclick=()=>startRound('mix');
+$('#sachb').onclick=()=>{sachHome();say('Sachunterricht! Heute üben wir Müll trennen.')};
+$('#sback').onclick=()=>{if($('#stitle').textContent!=='Sachunterricht')sachHome();else show('home')};
 $('#gate').onclick=()=>{const W=WL(),n3=ST.filter(x=>(S.stars[x.id]||0)>=3).length;
  if(S.done){ov(`<div style="text-align:center"><h2>Note 1 geschafft! 🏆</h2><p>Du hast alle vier Welten geschafft. Super, ${esc(S.name||'')}!</p><div class="row"><button class="btn" id="okx">Juhu!</button></div></div>`);$('#okx').onclick=()=>ov('');confetti();return}
  if(!gateOpen()){const miss=ST.filter(x=>(S.stars[x.id]||0)<3).map(x=>x.name);
@@ -1115,6 +1177,208 @@ function wheel(){
 document.addEventListener('keydown',e=>{if($('#game').hidden||$('#ov').innerHTML)return;const q=R&&R.qs&&R.qs[R.i];if(!q)return;
  if(e.key==='Enter'&&$('#nx')){e.preventDefault();next();return}
  if(q.type==='mc'&&!q.done&&/^[1-4]$/.test(e.key)&&+e.key<=q.opts.length)answerMC(+e.key-1)});
+
+/* ---------- Sachunterricht ---------- */
+const BIN={
+ gelb:{n:'Leicht- und Metall\u00ADverpackungen',k:'Gelbe Tonne',lid:'#ffd21f'},
+ rot:{n:'Altpapier und Karton',k:'Rote Tonne',lid:'#e8343a'},
+ glas:{n:'Weiß- und Buntglas',k:'Glascontainer',lid:'#f4f4f4',lid2:'#1fa06a'},
+ bio:{n:'Biomüll',k:'Biotonne',lid:'#8b5a2b'},
+ sonder:{n:'Sondermüll',k:'Sondermüll',lid:'#ff8a1c',sym:'⚠'},
+ rest:{n:'Restmüll',k:'Restmüll',lid:'#33363a'},
+ mist:{n:'Mistplatz',k:'Mistplatz',lid:'#7b61c9',sym:'🏭'}};
+function binSvg(b,cls){const B=BIN[b]||b,l2=B.lid2;
+ return `<svg class="${cls||''}" viewBox="0 0 60 64" aria-hidden="true">${l2?`<rect x="5" y="6" width="25" height="10" rx="3" fill="${B.lid}" stroke="#1f2e27" stroke-width="2"/><rect x="30" y="6" width="25" height="10" rx="3" fill="${l2}" stroke="#1f2e27" stroke-width="2"/>`:`<rect x="5" y="6" width="50" height="10" rx="3" fill="${B.lid}" stroke="#1f2e27" stroke-width="2"/>`}<path d="M9 16h42l-4 40H13z" fill="#2f7d5c" stroke="#1f2e27" stroke-width="2"/><rect x="19" y="25" width="22" height="16" rx="3" fill="${B.sym?B.lid:'#fff'}" opacity=".9"/>${B.sym?`<text x="30" y="37.5" font-size="12" text-anchor="middle">${B.sym}</text>`:''}<circle cx="18" cy="58" r="4" fill="#1f2e27"/><circle cx="42" cy="58" r="4" fill="#1f2e27"/></svg>`}
+/* items: [emoji, word, article, bin, why] */
+const MI=[
+['🧴','Plastikflasche','die','gelb','Plastikflaschen sind Leichtverpackungen.'],
+['🥫','Konservendose','die','gelb','Dosen sind Metallverpackungen. Sie kommen in die gelbe Tonne.'],
+['🥤','Getränkedose','die','gelb','Dosen sind Metallverpackungen. Sie kommen in die gelbe Tonne.'],
+['🥣','Joghurtbecher','der','gelb','Ein Joghurtbecher ist eine Leichtverpackung.'],
+['🥛','Milchpackerl','das','gelb','Getränkekartons kommen in die gelbe Tonne.'],
+['🧃','Saftpackerl','das','gelb','Getränkekartons kommen in die gelbe Tonne.'],
+['🛍️','Plastiksack','der','gelb','Ein Plastiksack ist eine Leichtverpackung.'],
+['✂️','Papierschnipsel','die','rot','Papier kommt in die rote Tonne.'],
+['🛍️','Papiersack','der','rot','Papier kommt in die rote Tonne.'],
+['📰','Zeitungen','die','rot','Papier kommt in die rote Tonne.'],
+['📦','Karton','der','rot','Karton kommt in die rote Tonne.'],
+['📕','Telefonbuch','das','rot','Papier kommt in die rote Tonne.'],
+['✉️','Briefkuvert','das','rot','Papier kommt in die rote Tonne.'],
+['🫙','Gurkenglas','das','glas','Glas kommt in den Glascontainer.'],
+['🫙','Marmeladenglas','das','glas','Glas kommt in den Glascontainer.'],
+['🍾','Weinflasche','die','glas','Glas kommt in den Glascontainer.'],
+['🍺','Bierflasche','die','glas','Glas kommt in den Glascontainer.'],
+['🥚','Eierschalen','die','bio','Eierschalen sind Biomüll.'],
+['🍂','Laub','das','bio','Laub ist Biomüll.'],
+['🍐','Obstreste','die','bio','Obstreste sind Biomüll.'],
+['🍌','Bananenschale','die','bio','Die Bananenschale ist Biomüll, nicht Restmüll!'],
+['🍎','Apfelrest','der','bio','Obstreste sind Biomüll.'],
+['🔋','Batterien','die','sonder','Batterien sind gefährlich. Das ist Sondermüll.'],
+['💊','Medikamente','die','sonder','Medikamente sind Sondermüll. Man bringt sie in die Apotheke.'],
+['🛢️','Altöl','das','sonder','Altöl ist gefährlich. Das ist Sondermüll.'],
+['🤧','Taschentücher','die','rest','Benutzte Taschentücher kommen in den Restmüll.'],
+['🐈','Katzenstreu','die','rest','Katzenstreu kommt in den Restmüll.'],
+['👟','Schuhe','die','rest','Alte Schuhe sind Restmüll, nicht Sondermüll!'],
+['🧸','Stofftiere','die','rest','Alte Stofftiere kommen in den Restmüll.'],
+['☕','kaputte Tasse','die','rest','Kaputtes Geschirr ist Restmüll, kein Glas!'],
+['🧺','Waschmaschine','die','mist','Große Sachen bringt man zum Mistplatz.'],
+['🛋️','Sessel','der','mist','Große Sachen sind Sperrmüll. Die bringt man zum Mistplatz.'],
+['🍴','altes Besteck','das','mist','Altes Besteck bringt man zum Mistplatz.']];
+const GL=[['🫙','Gurkenglas','durchsichtig','weiss'],['🫙','Marmeladenglas','durchsichtig','weiss'],['🍾','Weinflasche','grün','bunt'],['🍺','Bierflasche','braun','bunt'],['🍾','Sektflasche','durchsichtig','weiss'],['🟥','rote Glasflasche','rot','bunt'],['🟪','Parfumfläschchen','lila','bunt'],['🧴','Pumpflasche','aus Plastik','kein'],['💧','Nasenspray','aus Plastik','kein'],['☕','kaputte Tasse','aus Porzellan','kein']];
+/* compounds: [piece, Müll first?, article of the compound] */
+const MC2=[['Sack',1,'der'],['Eimer',1,'der'],['Entsorgung',1,'die'],['Wagen',1,'der'],['Berg',1,'der'],['Abfuhr',1,'die'],['Container',1,'der'],['Deponie',1,'die'],['Trennung',1,'die'],['Tonne',1,'die'],['Schlucker',1,'der'],['Verbrennung',1,'die'],['Mann',1,'der'],['Vermeidung',1,'die'],
+ ['Rest',0,'der'],['Bio',0,'der'],['Sonder',0,'der'],['Sperr',0,'der'],['Papier',0,'der'],['Haushalt',0,'der'],['Atom',0,'der'],['Plastik',0,'der']];
+const cWord=c=>c[1]?'Müll'+c[0].toLowerCase():c[0]+(c[0]==='Haushalt'?'s':'')+'müll';
+const cWrong=c=>c[1]?c[0]+'müll':'Müll'+c[0].toLowerCase();
+const PA={Sack:'der',Eimer:'der',Entsorgung:'die',Wagen:'der',Berg:'der',Abfuhr:'die',Container:'der',Deponie:'die',Trennung:'die',Tonne:'die',Schlucker:'der',Verbrennung:'die',Mann:'der',Vermeidung:'die'};
+const AW=[['Recycling','das'],['Biomüll','der'],['Plastik','das'],['Metall','das'],['Abfall','der'],['Tonne','die'],['Kompost','der'],['Sondermüll','der'],['Karton','der'],['Weißglas','das'],['Buntglas','das'],['Restmüll','der'],['Altpapier','das'],['Verpackung','die'],['Altglas','das'],['Müll','der'],['Apotheke','die'],['Mistplatz','der']];
+/* spelling words: [word, article, emoji] — her own misspellings first */
+const SW=[['Apotheke','die','💊'],['Weinflasche','die','🍾'],['Gurkenglas','das','🫙'],['Stofftiere','die','🧸'],['Getränkedose','die','🥤'],['Schrauben','die','🔩'],['Joghurtbecher','der','🥣'],['Marmeladenglas','das','🫙'],['Mülltonne','die','🗑️'],['Mülltrennung','die','♻️'],['Müllabfuhr','die','🚛'],['Mülleimer','der','🗑️'],['Biomüll','der','🍌'],['Restmüll','der','🗑️'],['Sperrmüll','der','🛋️'],['Altpapier','das','📰'],['Verpackung','die','📦'],['Kompost','der','🍂'],['Abfall','der','🗑️'],['Weißglas','das','🫙'],['Buntglas','das','🍾'],['Recycling','das','♻️'],['Zeitungen','die','📰'],['Katzenstreu','die','🐈'],['Taschentücher','die','🤧'],['Eierschalen','die','🥚'],['Medikamente','die','💊'],['Papierschnipsel','die','✂️'],['Konservendose','die','🥫'],['Plastikflasche','die','🧴'],['Batterien','die','🔋'],['Telefonbuch','das','📕'],['Mistplatz','der','🏭'],['Sondermüll','der','⚠️']];
+const SUW=['RECYCLING','BIOMÜLL','PLASTIK','METALL','ABFALL','TONNE','KOMPOST','SONDERMÜLL','KARTON','WEISSGLAS','BUNTGLAS','RESTMÜLL','ALTPAPIER','VERPACKUNG','ALTGLAS','MÜLLTONNE','LAUB','SCHUHE','BATTERIEN','APOTHEKE','MISTPLATZ','GLAS','DOSE'];
+const SUA={RECYCLING:'das Recycling',BIOMÜLL:'der Biomüll',PLASTIK:'das Plastik',METALL:'das Metall',ABFALL:'der Abfall',TONNE:'die Tonne',KOMPOST:'der Kompost',SONDERMÜLL:'der Sondermüll',KARTON:'der Karton',WEISSGLAS:'das Weißglas',BUNTGLAS:'das Buntglas',RESTMÜLL:'der Restmüll',ALTPAPIER:'das Altpapier',VERPACKUNG:'die Verpackung',ALTGLAS:'das Altglas',MÜLLTONNE:'die Mülltonne',LAUB:'das Laub',SCHUHE:'die Schuhe',BATTERIEN:'die Batterien',APOTHEKE:'die Apotheke',MISTPLATZ:'der Mistplatz',GLAS:'das Glas',DOSE:'die Dose'};
+const WEAK0={'c:Trennung':2,'c:Schlucker':2,'c:Sperr':2,'c:Haushalt':2,'c:Vermeidung':2,'m:Bananenschale':2,'m:Schuhe':2,'m:Milchpackerl':1,'w:Apotheke':2,'w:Weinflasche':2,'w:Gurkenglas':2,'w:Stofftiere':2,'w:Getränkedose':2,'w:Schrauben':2,'w:Joghurtbecher':2,'w:Marmeladenglas':2};
+const LES=[
+ {ic:'♻️',t:'Warum trennen wir Müll?',x:'Wenn wir Müll trennen, kann man daraus wieder neue Sachen machen. Das heißt Recycling. So gibt es weniger Müll.'},
+ {b:'gelb',t:'Gelbe Tonne',x:'In die gelbe Tonne kommen Leicht- und Metallverpackungen: Plastikflaschen, Joghurtbecher, Plastiksäcke, Getränkekartons und Dosen.',c:['🧴 Plastikflasche','🥣 Joghurtbecher','🥛 Milchpackerl','🥫 Konservendose','🥤 Getränkedose']},
+ {b:'rot',t:'Rote Tonne',x:'In die rote Tonne kommen Altpapier und Karton: Zeitungen, Papiersäcke, Papierschnipsel und Schachteln.',c:['📰 Zeitungen','📦 Karton','🛍️ Papiersack','✂️ Papierschnipsel']},
+ {b:'glas',t:'Glascontainer',x:'Durchsichtiges Glas kommt zum Weißglas, das ist der weiße Deckel. Buntes Glas kommt zum Buntglas, das ist der grüne Deckel. Plastik und Porzellan sind kein Glas!',c:['🫙 Gurkenglas: Weißglas','🍾 grüne Weinflasche: Buntglas','🍺 braune Bierflasche: Buntglas']},
+ {b:'bio',t:'Biotonne',x:'In die Biotonne kommen Obstreste, Bananenschalen, Eierschalen und Laub.',c:['🍌 Bananenschale','🍐 Obstreste','🥚 Eierschalen','🍂 Laub']},
+ {b:'rest',t:'Restmüll',x:'In den Restmüll kommt alles, was man nicht wiederverwerten kann: alte Schuhe, Taschentücher, Katzenstreu, alte Stofftiere und kaputtes Geschirr.',c:['👟 Schuhe','🤧 Taschentücher','🐈 Katzenstreu','🧸 Stofftiere']},
+ {b:'sonder',t:'Sondermüll',x:'Sondermüll ist gefährlich: Batterien, Altöl und Medikamente. Medikamente bringt man in die Apotheke.',c:['🔋 Batterien','🛢️ Altöl','💊 Medikamente → Apotheke']},
+ {b:'mist',t:'Mistplatz',x:'Große Sachen wie eine Waschmaschine oder ein Sessel sind Sperrmüll. Die bringt man zum Mistplatz.',c:['🧺 Waschmaschine','🛋️ Sessel','🍴 altes Besteck']},
+ {ic:'🧩',t:'Wörter mit Müll',x:'Mit Müll kann man viele Nomen bauen. Müll vorne: die Mülltonne, der Mülleimer, die Mülltrennung. Müll hinten: der Restmüll, der Biomüll, der Sperrmüll, der Haushaltsmüll.',c:['die Mülltonne','der Müllschlucker','die Müllvermeidung','der Sperrmüll','der Haushaltsmüll']},
+ {ic:'das',t:'Welcher Artikel?',x:'Das letzte Wort bestimmt den Artikel. Müll und die Tonne: die Mülltonne. Rest und der Müll: der Restmüll.',c:['der Müll + die Tonne = die Mülltonne','Bio + der Müll = der Biomüll']}];
+const PARTS=[
+ {id:'lernen',n:'Bibi erklärt',s:'Zuerst lernen',ic:'📖',col:'#8a5cd6'},
+ {id:'tonne',n:'Wohin gehört der Mist?',s:'Müll sortieren',ic:'bin',col:'#13994f'},
+ {id:'glas',n:'Weiß oder bunt?',s:'Glas sortieren',ic:'glas',col:'#0096b8'},
+ {id:'bauen',n:'Wörter mit Müll',s:'Nomen zusammensetzen',ic:'🧩',col:'#f47a1f'},
+ {id:'artikel',n:'der, die, das?',s:'Artikel üben',ic:'das',col:'#2667f0'},
+ {id:'suchsel',n:'Suchsel',s:'Wörter finden',ic:'🔎',col:'#c93a8a'},
+ {id:'schreiben',n:'Schreiben',s:'Rechtschreiben üben',ic:'✏️',col:'#e8345c'},
+ {id:'test',n:'Probe-Test',s:'Wie beim echten Test: von allem etwas',ic:'📝',col:'#c99200',big:1}];
+const SPN=Object.fromEntries(PARTS.map(p=>[p.id,p]));
+let SR=null;
+const SS=()=>{if(!S.sach)S.sach={st:{},miss:Object.assign({},WEAK0)};if(!S.sach.st)S.sach.st={};if(!S.sach.miss)S.sach.miss={};return S.sach};
+function wpick(arr,key,n){const m=SS().miss,w=shuf(arr.filter(x=>(m[key(x)]||0)>0)),o=shuf(arr.filter(x=>!((m[key(x)]||0)>0)));const k=Math.min(w.length,Math.ceil(n*.5));return shuf(w.slice(0,k).concat(o).slice(0,n))}
+const artC=a=>`<span class="${a}">${a}</span>`;
+/* question builders */
+function qBin(x){const[e,w,a,b,why]=x;return{type:'mc',key:'m:'+w,pic:e,big:w,speak:a+' '+w,prompt:'Wohin gehört der Mist?',oc:'bins',opts:Object.keys(BIN),ans:b,lab:o=>binSvg(o)+esc(BIN[o].n),okT:why,badT:'Richtig ist: '+BIN[b].n+'. '+why}}
+function qGlas(x){const[e,w,d,b]=x,L={weiss:'Weißglas',bunt:'Buntglas',kein:'Kein Glas!'},why=b==='weiss'?'Durchsichtiges Glas kommt zum Weißglas.':b==='bunt'?'Buntes Glas kommt zum Buntglas.':'Das ist nicht aus Glas. Es kommt nicht in den Glascontainer.';
+ return{type:'mc',key:'g:'+w,pic:e,big:w,sub:d,speak:w+', '+d,prompt:'Weißglas, Buntglas oder kein Glas?',oc:'bins',opts:['weiss','bunt','kein'],ans:b,lab:o=>(o==='kein'?'<span style="font-size:44px;line-height:56px">🚫</span>':binSvg({lid:o==='weiss'?'#f4f4f4':'#1fa06a'}))+L[o],okT:why,badT:'Richtig ist: '+L[b]+'. '+why}}
+function qComp(c){const r=cWord(c),f=cWrong(c),tip=c[0]==='Haushalt'?'Achtung: Haushaltsmüll hat ein s in der Mitte!':c[1]?'Müll steht vorne: '+r+'.':'Müll steht hinten: '+r+'.';
+ return{type:'mc',key:'c:'+c[0],big:'MÜLL + '+UP(c[0]),speak:'Müll und '+c[0],prompt:'Welches Wort gibt es?',opts:shuf([r,f]),ans:r,okT:c[2]+' '+r+'! '+tip,badT:'Es heißt: '+c[2]+' '+r+'. '+tip}}
+function qCompArt(c){const r=cWord(c),sp=c[1]?'der Müll + '+PA[c[0]]+' '+c[0]:c[0]+' + der Müll';
+ return{type:'mc',key:'a:'+r,big:r,speak:r,prompt:'Welcher Artikel passt?',sub:sp,opts:['der','die','das'],ans:c[2],cls:o=>o,okT:c[2]+' '+r+'. Das letzte Wort bestimmt den Artikel.',badT:'Es heißt: '+c[2]+' '+r+'. Das letzte Wort bestimmt den Artikel: '+sp+'.'}}
+function qArt(x){const[w,a]=x;return{type:'mc',key:'a:'+w,big:w,speak:w,prompt:'Welcher Artikel passt?',opts:['der','die','das'],ans:a,cls:o=>o,okT:a+' '+w+'!',badT:'Es heißt: '+a+' '+w+'.'}}
+function qWrite(x){const[w,a,e]=x;return{type:'write',key:'w:'+w,w,a,e,speak:a+' '+w}}
+/* engine */
+function sachHome(){
+ SS();SR=null;show('sach');const st=S.sach.st,tot=PARTS.filter(p=>p.id!=='lernen').reduce((s,p)=>s+(st[p.id]||0),0);
+ const sH=n=>[0,1,2].map(i=>`<svg class="${i<n?'on':''}"><use href="#star"/></svg>`).join('');
+ const ic=p=>p.ic==='bin'?binSvg('gelb'):p.ic==='glas'?binSvg('glas'):p.ic==='das'?'<span style="font-size:17px">das</span>':p.ic;
+ $('#sbody').innerHTML=`<div class="topic"><div class="th">${binSvg('gelb','bn')}<div style="flex:1"><h3>Müll: So viel Mist!</h3><p>Mülltrennung, Wörter mit Müll und Rechtschreibung · ${tot} von 21 Sternen</p></div></div>
+  <div class="parts">${PARTS.map(p=>`<button class="part${p.big?' big':''}" data-p="${p.id}" style="--c:${p.col}"><span class="ic">${ic(p)}</span><span style="flex:1"><b>${p.n}</b><span style="font-size:14px;color:var(--mute)">${p.s}</span></span>${p.id==='lernen'?(st.lernen?'<span style="color:var(--ok);font-size:22px">✓</span>':''):`<span class="stars">${sH(st[p.id]||0)}</span>`}</button>`).join('')}</div></div>
+  <div class="soon">Bald kommen hier mehr Themen für Sachunterricht.</div>`;
+ $('#sbody').querySelectorAll('.part').forEach(b=>b.onclick=()=>sachStart(b.dataset.p));
+ $('#stitle').textContent='Sachunterricht';$('#sdots').innerHTML='';
+}
+function sachStart(id){
+ if(id==='lernen'){lesson(0);return}
+ if(id==='suchsel'){suchsel();return}
+ let qs;
+ if(id==='tonne')qs=wpick(MI,x=>'m:'+x[1],10).map(qBin);
+ else if(id==='glas')qs=wpick(GL,x=>'g:'+x[1],8).map(qGlas);
+ else if(id==='bauen')qs=wpick(MC2,c=>'c:'+c[0],10).map(qComp);
+ else if(id==='artikel')qs=shuf(wpick(MC2,c=>'a:'+cWord(c),5).map(qCompArt).concat(wpick(AW,x=>'a:'+x[0],5).map(qArt)));
+ else if(id==='schreiben')qs=wpick(SW,x=>'w:'+x[0],10).map(qWrite);
+ else qs=shuf([...wpick(MI,x=>'m:'+x[1],4).map(qBin),...wpick(MC2,c=>'c:'+c[0],2).map(qComp),...wpick(MC2,c=>'a:'+cWord(c),1).map(qCompArt),...wpick(AW,x=>'a:'+x[0],2).map(qArt),...wpick(GL,x=>'g:'+x[1],1).map(qGlas)]).concat(wpick(SW,x=>'w:'+x[0],3).map(qWrite));
+ SR={id,qs,i:0,res:[],earn:0};$('#stitle').textContent=SPN[id].n;sq();
+}
+function sdots(){$('#sdots').innerHTML=SR.qs.map((_,i)=>`<i class="${SR.res[i]===true?'ok':SR.res[i]===false?'bad':i===SR.i?'cur':''}"></i>`).join('')}
+function sq(){
+ sdots();window.scrollTo(0,0);const q=SR.qs[SR.i],c=$('#sbody');
+ if(q.type==='write'){
+  c.innerHTML=`<div class="card"><p class="prompt">Hör gut zu und schreib das Wort. Nomen schreibt man groß!</p><div class="pic">${q.e}</div>
+   <div class="row"><button class="btn s" data-say="${esc(q.speak)}"><svg><use href="#spk"/></svg>Anhören</button><button class="btn w" data-say="${esc(q.w)}" data-slow="1">Langsam</button></div>
+   <p class="split">${q.a} …</p><input class="wrt" id="win" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Wort schreiben">
+   <div class="kbd">${['ä','ö','ü','ß','Ä','Ö','Ü'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="wchk">Prüfen</button></div><div id="sfb"></div></div>`;
+  const inp=$('#win');c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+b.dataset.k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1)});
+  inp.onkeydown=e=>{if(e.key==='Enter')$('#wchk').click()};$('#wchk').onclick=()=>checkWrite(q);say(q.speak);return}
+ c.innerHTML=`<div class="card"><p class="prompt">${esc(q.prompt)}</p>${q.pic?`<div class="pic">${q.pic}</div>`:''}
+  <div class="row"><div class="big${q.big.length>12?' m':''}">${esc(q.big)}</div>${spkB(q.speak)}</div>${q.sub?`<p class="split">${esc(q.sub)}</p>`:''}
+  <div class="opts ${q.oc||''}">${q.opts.map((o,i)=>`<button class="opt ${q.cls?q.cls(o):''}" data-o="${i}">${q.lab?q.lab(o):esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.done)return;q.done=1;const i=+b.dataset.o,ok=q.opts[i]===q.ans;
+  c.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(q.opts[j]===q.ans)x.classList.add('ok');else if(j===i)x.classList.add('bad')});
+  sfin(q,ok,ok?q.okT:q.badT)});
+}
+function diffH(t,w){let o='';for(let i=0;i<w.length;i++)o+=t[i]===w[i]?esc(w[i]):`<span style="color:var(--bad);text-decoration:underline">${esc(w[i])}</span>`;return o}
+function checkWrite(q){
+ const inp=$('#win'),t=inp.value.trim().replace(/\s+/g,' ');if(!t){inp.focus();return}
+ if(q.fix){if(t===q.w){q.fix=0;inp.disabled=true;$('#wchk').disabled=true;say('Super, jetzt stimmt es!');sfin(q,false,'Jetzt stimmt es! '+esc(q.a+' '+q.w),1)}else{inp.classList.add('shake');say(q.w,.7);toast('Noch nicht ganz. Schau genau hin!')}return}
+ if(q.done)return;q.done=1;const ok=t===q.w;
+ if(ok){inp.disabled=true;$('#wchk').disabled=true;sfin(q,true,esc(q.a+' '+q.w)+' – richtig geschrieben!');return}
+ const capOnly=t.toLowerCase()===q.w.toLowerCase();
+ SR.res[SR.i]=false;srec(q,false);sdots();q.fix=1;inp.value='';inp.focus();
+ $('#sfb').innerHTML=`<div class="fb bad">${bibi(S.eq)}<div><b>Fast!</b><p>Du hast geschrieben: <s>${esc(t)}</s></p><p style="font:600 30px Fredoka,sans-serif;letter-spacing:.04em">${diffH(t,q.w)}</p><p style="color:var(--mute)">${capOnly?'Nomen schreibt man groß!':'Die roten Buchstaben waren falsch.'} Schreib das Wort jetzt noch einmal richtig ab.</p></div></div>`;
+ say('Schau genau: '+q.w+'. Schreib es noch einmal.');
+}
+function srec(q,ok){const m=SS().miss;m[q.key]=ok?Math.max(0,(m[q.key]||0)-1):Math.min(3,(m[q.key]||0)+1);if(ok){const t=today();S.days[t]=(S.days[t]||0)+1;gain(1,1);SR.earn++}save();head()}
+function sfin(q,ok,msg,already){
+ if(!already){SR.res[SR.i]=ok;srec(q,ok);sdots()}
+ const last=SR.i===SR.qs.length-1;say(ok?(q.type==='write'?'Richtig!':msg.replace(/<[^>]+>/g,'')):msg.replace(/<[^>]+>/g,''));
+ $('#sfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${bibi(S.eq)}<div><b>${ok?PRAISE[Math.random()*PRAISE.length|0]:already?'Gut gemacht!':'Fast!'}</b><p>${msg}</p></div><button class="btn" id="snx">${last?'Fertig':'Weiter'} →</button></div>`;
+ $('#snx').onclick=()=>{if(SR.i<SR.qs.length-1){SR.i++;sq()}else send()};$('#snx').focus({preventScroll:true});$('#sfb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function send(){
+ const n=SR.qs.length,r=SR.res.filter(Boolean).length,p=r/n,st=p>=.9?3:p>=.7?2:p>=.4?1:0;
+ if(r===n){gain(3,3);SR.earn+=3}
+ const sc=SS().st;sc[SR.id]=Math.max(sc[SR.id]||0,st);save();head();$('#sdots').innerHTML='';
+ $('#sbody').innerHTML=`<div class="card">${bibi(S.eq,'').replace('<svg','<svg style="width:130px;height:118px"')}
+  <div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div>
+  <div class="big m">${r} von ${n} richtig</div>
+  <p class="prompt">${st===3?'Perfekt! Du bist eine echte Müll-Expertin!':st===2?'Sehr gut! Noch ein bisschen üben.':'Gut gemacht! Übung macht die Meisterin.'}</p>
+  <p class="row" style="font:600 22px Fredoka,sans-serif">+${SR.earn} <svg style="width:30px;height:30px"><use href="#gem"/></svg>${r===n?' (mit Bonus!)':''}</p>
+  <div class="row"><button class="btn" id="sag">Nochmal</button><button class="btn w" id="sbk">Zu den Themen</button></div></div>`;
+ const id=SR.id;$('#sag').onclick=()=>sachStart(id);$('#sbk').onclick=sachHome;
+ if(st>=2)confetti();say(r+' von '+n+' richtig!');
+}
+function lesson(i){
+ const L=LES[i];$('#stitle').textContent='Bibi erklärt';$('#sdots').innerHTML=LES.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('');window.scrollTo(0,0);
+ const hd=L.b?binSvg(L.b):L.ic==='das'?'<span class="em"><span class="der">der</span> <span class="die">die</span> <span class="das">das</span></span>':`<span class="em">${L.ic}</span>`;
+ $('#sbody').innerHTML=`<div class="card lesson"><div class="lh">${hd}<h3 style="flex:1">${esc(L.t)}</h3>${spkB(L.x)}</div><p>${esc(L.x)}</p>${L.c?`<div class="chips">${L.c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+  <div class="lnav"><button class="btn w" id="lp"${i?'':' disabled'}>← Zurück</button><i>${i+1} / ${LES.length}</i><button class="btn" id="ln">${i<LES.length-1?'Weiter →':'Fertig ✓'}</button></div></div>`;
+ $('#lp').onclick=()=>lesson(i-1);$('#ln').onclick=()=>{if(i<LES.length-1)lesson(i+1);else{const s=SS();if(!s.st.lernen){s.st.lernen=1;gain(5,5);toast('+5 Glitzersteine fürs Lernen!')}save();head();sachHome()}};
+ say(L.t+'. '+L.x);
+}
+/* word search */
+function suchsel(){
+ const N=10,g=Array.from({length:N},()=>Array(N).fill('')),placed=[];
+ const pool=wpick(SUW.filter(w=>w.length<=N),w=>'s:'+w,12);
+ for(const w of pool){if(placed.length>=6)break;if(placed.some(p=>p.w.includes(w)||w.includes(p.w)))continue;
+  for(let t=0;t<80;t++){const v=Math.random()<.5,r=Math.random()*(v?N-w.length+1:N)|0,c=Math.random()*(v?N:N-w.length+1)|0;let ok=true;
+   for(let k=0;k<w.length;k++){const y=r+(v?k:0),x=c+(v?0:k);if(g[y][x]&&g[y][x]!==w[k]){ok=false;break}}
+   if(ok){const cells=[];for(let k=0;k<w.length;k++){const y=r+(v?k:0),x=c+(v?0:k);g[y][x]=w[k];cells.push(y*N+x)}placed.push({w,cells});break}}}
+ const AB='ABCDEFGHIKLMNOPRSTUVWZÄÖÜ';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!g[y][x])g[y][x]=AB[Math.random()*AB.length|0];
+ SR={id:'suchsel',placed,found:new Set(),miss:0,earn:0,a:null,res:[],qs:[]};$('#stitle').textContent='Suchsel';$('#sdots').innerHTML='';window.scrollTo(0,0);
+ $('#sbody').innerHTML=`<div class="card"><p class="prompt">Finde die Wörter! Sie stehen von links nach rechts oder von oben nach unten. Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben.</p>
+  <div class="fl" id="sfl"></div><div class="sgrid" id="sgr" style="grid-template-columns:repeat(${N},1fr)">${g.flat().map((ch,i)=>`<button data-i="${i}">${ch}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ const fl=()=>{$('#sfl').innerHTML=placed.map(p=>`<span class="${SR.found.has(p.w)?'ok':''}">${SR.found.has(p.w)?esc(SUA[p.w]):p.w}</span>`).join('')};fl();
+ const B=[...$('#sgr').children];
+ B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(SR.a===null){SR.a=i;b.classList.add('a');return}
+  const a=SR.a;SR.a=null;B[a].classList.remove('a');if(a===i)return;
+  const lo=Math.min(a,i),hi=Math.max(a,i),same=Math.floor(lo/N)===Math.floor(hi/N),vert=lo%N===hi%N;let cells=[];
+  if(same)for(let k=lo;k<=hi;k++)cells.push(k);else if(vert)for(let k=lo;k<=hi;k+=N)cells.push(k);
+  const hit=placed.find(p=>!SR.found.has(p.w)&&p.cells.length===cells.length&&p.cells.every((x,j)=>x===cells[j]));
+  if(hit){SR.found.add(hit.w);hit.cells.forEach(x=>B[x].classList.add('f'));fl();const m=SS().miss,k='s:'+hit.w;m[k]=Math.max(0,(m[k]||0)-1);gain(1,1);SR.earn++;const t=today();S.days[t]=(S.days[t]||0)+1;save();head();say(SUA[hit.w]);
+   if(SR.found.size===placed.length){const st=SR.miss<=1?3:SR.miss<=4?2:1;gain(3,3);SR.earn+=3;const sc=SS().st;sc.suchsel=Math.max(sc.suchsel||0,st);save();head();confetti();
+    $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>Alle gefunden!</b><p>+${SR.earn} Glitzersteine. ${'⭐'.repeat(st)}</p></div><div class="row"><button class="btn" id="sag">Neues Suchsel</button><button class="btn w" id="sbk">Zu den Themen</button></div></div>`;
+    $('#sag').onclick=suchsel;$('#sbk').onclick=sachHome;$('#sfb').scrollIntoView({block:'nearest',behavior:'smooth'});say('Super! Du hast alle Wörter gefunden!')}}
+  else{SR.miss++;(cells.length?cells:[a,i]).forEach(x=>{B[x].classList.add('x');setTimeout(()=>B[x].classList.remove('x'),600)})}});
+ say('Finde die Wörter im Suchsel!');
+}
 
 function start(data){
  loadPR();PID=PR.cur||PR.list[0].id;S=loadS(PID);if(data&&data.v&&(data.t||0)>(S.t||0))S=Object.assign(def(),data);
