@@ -457,7 +457,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>fmt(new Date());
 const UP=s=>[...s].map(c=>c==='ß'?'ẞ':c.toUpperCase()).join('');
-const KEY='wortwald-v2',WCPM_GOAL=90,ACC_GOAL=95;
+const KEY='wortwald-v2',WCPM_GOAL=90,ACC_GOAL=95,STAR_ACC=90;
 
 /* ---------- content ---------- */
 const ART=`der Hund 🐕|die Katze 🐈|das Haus 🏠|der Apfel 🍎|die Banane 🍌|das Auto 🚗|der Baum 🌳|die Blume 🌸|das Buch 📖|der Stuhl 🪑|die Tür 🚪|das Fenster 🪟|der Mond 🌙|die Sonne ☀️|das Kind 🧒|der Schuh 👟|die Hose 👖|das Ei 🥚|der Käse 🧀|die Milch 🥛|das Brot 🍞|der Ball ⚽|die Uhr ⏰|das Fahrrad 🚲|der Zug 🚆|die Schule 🏫|das Pferd 🐴|der Vogel 🐦|die Maus 🐭|das Schwein 🐷|der Fisch 🐟|die Kuh 🐄|das Herz ❤️|der Stern ⭐|die Wolke ☁️|das Bett 🛏️|der Paradeiser 🍅|die Semmel 🥖|das Eis 🍦|der Schnee ❄️|die Zitrone 🍋|das Schiff 🚢|der Regenschirm ☂️|die Brille 👓|das Telefon 📞|die Erdbeere 🍓|der Bleistift ✏️|das Heft 📓|die Schere ✂️|der Rucksack 🎒|die Torte 🎂|das Geschenk 🎁|der Schlüssel 🔑|die Kerze 🕯️|das Flugzeug ✈️`.split('|').map(s=>{const[a,n,p]=s.split(' ');return{a,n,p}});
@@ -601,7 +601,7 @@ const SID=Object.fromEntries(ST.map(s=>[s.id,s]));
 const PW=[[9,77],[29,81],[50,75],[71,79],[89,61],[71,42],[49,47],[28,38],[45,18],[73,15]];
 const PN=[[25,10],[62,17.5],[78,27.5],[55,37.5],[25,46.5],[40,56.5],[72,65.5],[62,76.5],[28,85.5],[66,94.5]];
 const WORLDS=[{n:'Zauberwald',en:'Enchanted Forest'},{n:'Kristallberge',en:'Crystal Mountains'},{n:'Neon-Stadt',en:'Neon City'},{n:'Note-1-Burg',en:'Grade-1 Castle'}];
-const VSPEED=[60,70,80,90];
+const VSPEED=[60,70,80,80];
 const WL=()=>Math.min(4,Math.max(1,S.world||1));
 const mastered=()=>S.done?36:(WL()-1)*9+ST.filter(x=>(S.stars[x.id]||0)>=3).length;
 const gateOpen=()=>ST.every(x=>(S.stars[x.id]||0)>=3);
@@ -938,7 +938,7 @@ function endRound(){
  if(R.id==='check'){endCheck();return}
  const n=R.qs.length,r=R.res.filter(Boolean).length,p=r/n,st=p>=.9?3:p>=.7?2:p>=.4?1:0;
  if(r===n){gain(3,3);R.earn+=3}
- if(R.id!=='mix')S.stars[R.id]=Math.max(S.stars[R.id]||0,st);markMission(R.id);save();head();
+ if(R.id!=='mix'){S.stars[R.id]=Math.max(S.stars[R.id]||0,st);if(st===3)delete appv()[R.id]}markMission(R.id);save();head();
  $('#dots').innerHTML='';
  $('#qcard').innerHTML=`<div>${bibi(S.eq,'').replace('<svg','<svg style="width:130px;height:118px"')}
   <div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div>
@@ -985,13 +985,35 @@ function micStart(){
   const c=e&&e.code;toast(c==='not_granted'?'Mikrofon ist aus. Lies mit Papa!':c==='unavailable'?'Mikrofon geht hier nicht. Lies mit Papa!':'Das hat nicht geklappt. Nochmal versuchen!')});
 }
 function micStop(){const v=RV;v.state='wait';drawRead();DICT.stop().then(scoreRead).catch(scoreRead)}
+/* words that sound the same count as read correctly, however the recogniser spells them */
+const NUMW=['null','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
+const NUMR={1:/^(ein(s|e|en|em|er|es)?|erste[nrsm]?)$/,3:/^(drei|dritte[nrsm]?)$/,7:/^(sieben|sieb(en)?te[nrsm]?)$/,8:/^achte?[nrsm]?$/};
+const NAMES=new Set('bibi fuss bello ella mia tom marie ben lea sophie amira lena jakob nora elias lukas emma felix jonas selin david'.split(' '));
+const SKC=new Map();
+function sndKey(w){let k=SKC.get(w);if(k!==undefined)return k;
+ k=w.replace(/^kg$/,'kilo').replace(/^\d+/,d=>NUMW[+d]||d).replace(/äu/g,'eu').replace(/ä/g,'e').replace(/ai/g,'ei').replace(/y/g,'i').replace(/ph/g,'f').replace(/v/g,'f').replace(/th/g,'t').replace(/dt/g,'t').replace(/tz/g,'z').replace(/ck/g,'k').replace(/c(?=[ei])/g,'z').replace(/c(?!h)/g,'k').replace(/ie/g,'i').replace(/([aeiouöü])h(?![aeiouöü])/g,'$1').replace(/([b-df-hj-np-tv-z])\1+/g,'$1').replace(/d$/,'t').replace(/b$/,'p').replace(/g$/,'k');
+ SKC.set(w,k);return k}
+function dist(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function sameWord(t,h){if(t===h||sndKey(t)===sndKey(h))return true;
+ if(/^\d+$/.test(h)){const n=+h,w=NUMW[n];if(NUMR[n])return NUMR[n].test(t);return!!w&&new RegExp('^'+w+'(te[nrsm]?)?$').test(t)}
+ return NAMES.has(t)&&h.length>2&&dist(sndKey(t),sndKey(h))<=(t.length>4?2:1)}
 function align(heard){
- const H=heard.split(/\s+/).map(norm).filter(Boolean),T=RV.n,n=T.length,m=H.length;
- const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
- for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=T[i]===H[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
- const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(T[i]===H[j]){hit.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const H=heard.split(/[\s\-–]+/).map(norm).filter(Boolean),T=RV.n,n=T.length,m=H.length;
+ const L=Array.from({length:n+3},()=>new Uint16Array(m+4)),M=Array.from({length:n},()=>new Uint8Array(m));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){let b=Math.max(L[i+1][j],L[i][j+1]),k=0;const t=T[i],h=H[j];
+  if(sameWord(t,h)&&L[i+1][j+1]+1>b){b=L[i+1][j+1]+1;k=1}
+  if(j+1<m&&t.length>h.length&&sndKey(t)===sndKey(h+H[j+1])&&L[i+1][j+2]+1>b){b=L[i+1][j+2]+1;k=2}
+  if(j+2<m&&t.length>h.length&&sndKey(t)===sndKey(h+H[j+1]+H[j+2])&&L[i+1][j+3]+1>b){b=L[i+1][j+3]+1;k=3}
+  if(i+1<n&&h.length>t.length&&sndKey(t+T[i+1])===sndKey(h)&&L[i+2][j+1]+2>b){b=L[i+2][j+1]+2;k=4}
+  L[i][j]=b;M[i][j]=k}
+ const hit=new Set();let i=0,j=0;while(i<n&&j<m){const k=M[i][j];if(k===4){hit.add(i);hit.add(i+1);i+=2;j++}else if(k){hit.add(i);i++;j+=k}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
  return hit;
 }
+/* what is still missing for the third star */
+function starHint(hits,N,secs){const need=Math.ceil((STAR_ACC-.5)/100*N),w=need-hits,tgt=VSPEED[WL()-1],wp=Math.round(hits/(secs/60)),o=[];
+ if(w>0)o.push(w===1?'nur noch 1 Wort mehr richtig':'noch '+w+' Wörter mehr richtig');
+ if(wp<tgt&&hits>0){const x=Math.max(1,Math.ceil(secs-Math.max(hits,need)*60/tgt));o.push(x===1?'nur 1 Sekunde schneller':(x<=10?'nur ':'')+x+' Sekunden schneller')}
+ return o}
 function wireDict(d){
  const grow=()=>{const v=RV;if(!v||v.state!=='rec')return;const all=(v.heard+' '+v.partial).trim(),wc=all?all.split(/\s+/).length:0,now=performance.now();
   if(wc>v.wc){if(!v.tFirst)v.tFirst=now;else if(now-v.tLast>2500)v.pauses++;v.tLast=now;v.wc=wc}
@@ -1007,18 +1029,20 @@ function scoreRead(){
  if(v.mode==='papa'){hit=new Set(v.words.map((_,i)=>i).filter(i=>!v.miss.has(i)));secs=(v.t1-v.t0)/1000}
  else{hit=align(v.heard+' '+v.partial);secs=Math.max(3,((v.tLast||performance.now())-(v.tFirst||v.t0||performance.now()))/1000)}
  v.hitSet=hit;const a=Math.round(hit.size/N*100),wcpm=Math.round(hit.size/(secs/60)),fl=v.mode==='mic'?Math.max(0,100-v.pauses*15):null;
- const st=a>=ACC_GOAL&&wcpm>=VSPEED[WL()-1]?3:a>=85?2:a>=60?1:0,rec=secs>=6&&wcpm<250&&wcpm>(S.best||0)&&a>=80;
- if(rec)S.best=wcpm;
+ const tgt=VSPEED[WL()-1],turbo=a>=STAR_ACC&&wcpm>=WCPM_GOAL&&wcpm<250,st=a>=STAR_ACC&&wcpm>=tgt?3:a>=85?2:a>=60?1:0,rec=secs>=6&&wcpm<250&&wcpm>(S.best||0)&&a>=80;
+ if(rec)S.best=wcpm;if(turbo)S.turbo=(S.turbo||0)+1;const miss3=st<3?starHint(hit.size,N,secs):[];
  S.reads.push({d:today(),t:v.L.t,a,w:wcpm,p:v.mode==='mic'?v.pauses:null,m:v.mode});if(S.reads.length>120)S.reads.shift();
  v.words.forEach((w,i)=>{if(!hit.has(i)){const k='vorlesen:'+norm(w),m=S.miss[k]||{n:0,c:0,l:w.replace(/[.,!?]/g,'')};m.n=Math.min(3,m.n+1);m.c++;S.miss[k]=m}});
  logArea('vorlesen',a>=90);const s0=S.stats.vorlesen||(S.stats.vorlesen={r:0,w:0});s0.r+=hit.size;s0.w+=N-hit.size;
  const g=3+st*2+(rec?5:0);gain(g,6);S.days[today()]=(S.days[today()]||0)+Math.max(1,st);
- S.stars.vorlesen=Math.max(S.stars.vorlesen||0,st);markMission('vorlesen');save();head();
+ S.stars.vorlesen=Math.max(S.stars.vorlesen||0,st);if(st===3)delete appv().vorlesen;markMission('vorlesen');save();head();
  const meter=(t,val,sub,pct,c)=>`<div class="meter" style="--c:${c}"><span>${t}</span><b>${val}</b><span>${sub}</span><div class="lvbar"><i style="width:${Math.min(100,pct)}%"></i></div></div>`;
  const res=`<div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div>
+  ${miss3.length?`<p id="miss3" style="display:inline-block;margin:4px 0;background:#fff3c4;border:3px solid var(--sun);border-radius:18px;padding:8px 16px;font:600 20px/1.35 Fredoka,sans-serif">⭐ Für 3 Sterne: ${miss3.join(' und ')}!</p>`:''}
+  ${turbo?'<p id="turbo" style="margin:4px 0"><span style="display:inline-block;background:linear-gradient(90deg,#c21f7a,#5b3bb0);color:#fff;border-radius:999px;padding:6px 18px;font:600 22px Fredoka,sans-serif">⚡ Turbo-Abzeichen!</span></p>':''}
   ${rec?'<p class="big m" style="color:var(--berry)">Neuer Rekord!</p>':''}
-  <div class="meters">${meter('Genauigkeit',a+'%',hit.size+' von '+N+' Wörtern',a,a>=95?'var(--ok)':a>=85?'var(--sun)':'var(--warn)')}
-  ${meter('Tempo',wcpm,'Wörter pro Minute, Ziel: '+WCPM_GOAL,wcpm/WCPM_GOAL*100,'var(--sky)')}
+  <div class="meters">${meter('Genauigkeit',a+'%',hit.size+' von '+N+' Wörtern',a,a>=STAR_ACC?'var(--ok)':a>=85?'var(--sun)':'var(--warn)')}
+  ${meter('Tempo',wcpm,'Wörter pro Minute, Ziel: '+tgt+(tgt<WCPM_GOAL?', Turbo: '+WCPM_GOAL:''),wcpm/tgt*100,'var(--sky)')}
   ${fl===null?'':meter('Fluss',fl>=85?'Super!':fl>=55?'Gut':'Üben',v.pauses+(v.pauses===1?' lange Pause':' lange Pausen'),fl,'var(--lav)')}</div>
   ${N-hit.size?`<p class="prompt">Tippe auf die orangen Wörter und hör sie dir an.</p>`:'<p class="prompt">Jedes Wort richtig gelesen!</p>'}
   <p class="row" style="font:600 22px Fredoka,sans-serif">+${g} <svg style="width:30px;height:30px"><use href="#gem"/></svg></p>
@@ -1076,7 +1100,7 @@ function goalH(kid){const g=goalInfo(),pc=Math.round(g.now/36*100),W=WL();let tx
   txt=kid?`Bei deinem Tempo noch ca. <b style="display:inline;font:inherit;font-weight:800">${g.days} Tage</b> (bis ${dt}).`:`At the current pace about ${g.days} days, around ${dt}. ${fmt(d)<='2027-06-30'?'That is before the July 2027 report.':'That is after the July 2027 report, so a bit more practice per day would help.'}`}
  const bar=`<div class="gbar" role="progressbar" aria-valuenow="${g.now}" aria-valuemin="0" aria-valuemax="36"><i style="width:${pc}%"></i></div><div class="ticks">${WORLDS.map((w,i)=>`<span style="${i+1===W?'color:var(--ink)':''}">${i+1}</span>`).join('')}</div>`;
  return kid?`<b>Reise zur Note 1</b>${bar}<small>Welt ${W} von 4 · ${g.now} von 36 Stationen mit 3 Sternen. ${txt}</small>`
-  :`<h3>Road to grade 1</h3><div class="goal">${bar}<small>World ${W} of 4 (${WORLDS[W-1].en}) · ${g.now} of 36 stations mastered. ${txt}</small><small style="margin-top:4px;font-weight:600">The journey has 4 worlds. Each world has the same nine stations, with harder words, sentences and longer stories each time (about 35, 60, 85 and 115 words). A station counts when she gets 3 stars: 90%+ correct, or for reading aloud 95% accuracy at ${VSPEED.join(', ')} words a minute in worlds 1 to 4. When all nine have 3 stars, the gate opens to the next world. World 4 is test level, matching the July target. The days estimate is her pace of mastering stations over the last four weeks.</small></div>`}
+  :`<h3>Road to grade 1</h3><div class="goal">${bar}<small>World ${W} of 4 (${WORLDS[W-1].en}) · ${g.now} of 36 stations mastered. ${txt}</small><small style="margin-top:4px;font-weight:600">The journey has 4 worlds. Each world has the same nine stations, with harder words, sentences and longer stories each time (about 35, 60, 85 and 115 words). A station counts when she gets 3 stars: 90%+ correct, or for reading aloud ${STAR_ACC}% accuracy at ${VSPEED.join(', ')} words a minute in worlds 1 to 4. ${WCPM_GOAL} words a minute, the July target, earns a Turbo badge. You can also approve a station yourself in the Papa zone. When all nine have 3 stars, the gate opens to the next world. World 4 is test level, matching the July target. The days estimate is her pace of mastering stations over the last four weeks.</small></div>`}
 
 /* ---------- prize wheel (bought with gems) ---------- */
 const WCOL=['#ffcc33','#ff4f79','#2fb0ff','#8a4dff','#1fae55','#ff8a2b','#2de2e6','#ff3ea5'];
@@ -1250,7 +1274,7 @@ $('#gate').onclick=()=>{const W=WL(),n3=ST.filter(x=>(S.stars[x.id]||0)>=3).leng
  else{S.done=1;S.wst[4]=S.stars;save();ov(`<div style="text-align:center"><h2>Note 1 geschafft! 🏆</h2><p>Du hast alle vier Welten geschafft und bist auf Note-1-Niveau. Zeig das Papa!</p><div class="row"><button class="btn" id="okx">Juhu!</button></div></div>`);$('#okx').onclick=()=>{ov('');renderHome()};confetti();setTimeout(confetti,900);setTimeout(confetti,1800);say('Note eins geschafft! Super gemacht!')}
 };
 $('#wardb').onclick=()=>{show('ward');renderWard()};
-$('#parb').onclick=parents;
+$('#parb').onclick=()=>pinGate(parents);
 $('#whob').onclick=players;
 const weekPts=st=>weekDays().reduce((a,d)=>a+(st.days[d]||0)+(st.chest[d]?10:0),0);
 function players(pick){
@@ -2201,6 +2225,29 @@ const wkQ=()=>{const k=weekDays()[0],P=pap();return P.q[k]||(P.q[k]={})};
 function questList(){const wk=weekDays(),q=wkQ(),full=wk.filter(d=>S.cr&&S.cr[d]&&S.cr[d].n>=9).length,pt=(S.pt||{})[wk[0]];
  return[['full','🔥','Lidia finishes 5 full days ('+Math.min(5,full)+'/5)',30,full>=5,0],['paper','📸','Photo of her paper text to Claude, then enter the grade',30,!!(pt&&pt.g),1],['duel','⚔️','Play the Papa duel with her',20,!!q.duel,1],['read','👂','Listen while she reads a story aloud',10,!!q.read,1],['teach','🧑‍🏫','Let her teach you one German rule',10,!!q.teach,1]].map(x=>{x[2]=x[2].replace('Lidia',S.name&&S.name!=='Shah'?S.name:'Lidia');return x})}
 function payQ(){const q=wkQ(),P=pap();q.paid=q.paid||{};let n=0;questList().forEach(([id,,,xp,ok])=>{if(ok&&!q.paid[id]){q.paid[id]=1;P.xp+=xp;gain(10);n++}});if(n){save();head();toast('Quest done! You both win: coach XP for you, '+n*10+' gems for her')}return n}
+/* PIN for the Papa zone and Settings: one per device, kept apart from her progress */
+const PINK='wortwald-pin',PINR='730415';let pinMem='',pinBad=0,pinWait=0;
+const pinGet=()=>{try{return localStorage.getItem(PINK)||pinMem}catch(e){return pinMem}},pinSet=v=>{pinMem=v;try{localStorage.setItem(PINK,v)}catch(e){}};
+function pinAsk(title,text,cb,rec){ov(`<div style="text-align:center;max-width:360px;margin:0 auto"><div style="font-size:48px;line-height:1.2">🔒</div><h2>${title}</h2><p style="margin:0" id="pinp">${text}</p><input id="pin" aria-label="PIN" type="text" inputmode="numeric" autocomplete="off" maxlength="${rec?6:4}" style="text-align:center;letter-spacing:.4em;font-size:32px;-webkit-text-security:disc"><div class="row"><button class="btn" id="pinok">OK</button><button class="btn w" id="pinx">Cancel</button></div></div>`);
+ const i=$('#pin'),go=()=>{const v=i.value.trim();i.value='';i.focus();cb(v,m=>{const q=$('#pinp');if(q){q.textContent=m;q.style.color='#b8262d'}})};i.focus();$('#pinok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};$('#pinx').onclick=()=>ov('')}
+function pinNew(then){pinAsk('Choose a Papa PIN','Pick 4 digits. Only you should know them.',(a,err)=>{if(!/^\d{4}$/.test(a)){err('Please type exactly 4 digits.');return}
+ pinAsk('Type it again','Type the same 4 digits once more.',(b,er2)=>{if(b!==a){er2('That was different. Try again, or cancel and start over.');return}pinSet(a);toast('PIN saved');then()})})}
+function pinGate(then){if(!pinGet()){pinNew(then);return}
+ pinAsk('Papa PIN','Type your PIN to open this page.',(v,err)=>{const w=Math.ceil((pinWait-Date.now())/1000);if(w>0){err('Too many tries. Wait '+w+' seconds.');return}
+  if(v===pinGet()){pinBad=0;then();return}if(v===PINR){pinBad=0;pinNew(then);return}
+  if(++pinBad>=5){pinBad=0;pinWait=Date.now()+60000;err('Too many tries. Wait 60 seconds.');return}err('Wrong PIN. Try again.')},1)}
+/* Papa approves a station: three stars without the score, so she can go on. No gems, can be undone. */
+const appv=()=>{const W=WL();S.appv=S.appv||{};return S.appv[W]||(S.appv[W]={})};
+function approveH(){const A=appv(),open=ST.filter(x=>(S.stars[x.id]||0)<3),done=ST.filter(x=>A[x.id]&&(S.stars[x.id]||0)>=3),lr=S.reads[S.reads.length-1],kid=esc(S.name||'her');
+ const row=(x,sub,btn,ok)=>`<div class="quest${ok?' done':''}" style="flex-wrap:wrap"><span class="e">${ok?'✅':'⭐'}</span><span style="flex:1 1 9em"><b>${x.en}</b><br><small style="color:var(--mute)">${sub}</small></span>${btn}</div>`;
+ return`<div id="apv" style="display:grid;gap:8px"><h3>Approve a stage</h3><p style="margin:0;font-size:14px;color:var(--mute)">World ${WL()} of 4. If ${kid} did well but is stuck, approve it: the stage gets 3 stars and she can go on. It gives no gems and does not change her skill scores.</p>
+ ${open.map(x=>{const n=S.stars[x.id]||0;return row(x,n+' of 3 stars now'+(x.id==='vorlesen'&&lr?'. Last read: '+lr.a+'% right, '+lr.w+' words a minute':''),`<button class="btn" data-ap="${x.id}" aria-label="Approve ${x.en}">Approve</button>`)}).join('')}
+ ${done.map(x=>row(x,'Approved by Papa on '+A[x.id].d,`<button class="btn w" data-au="${x.id}" aria-label="Undo ${x.en}">Undo</button>`,1)).join('')}
+ ${open.length?'':`<p style="margin:0;font-weight:800">${S.done?'All four worlds are finished.':'All nine stages have 3 stars. Tap the '+(WL()<4?'gate':'castle')+' on the map to go on.'}</p>`}</div>`}
+function wireApprove(){const re=()=>{const o=document.createElement('div');o.innerHTML=approveH();$('#apv').replaceWith(o.firstElementChild);wireApprove()};
+ document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to approve';return}
+  const id=b.dataset.ap;appv()[id]={d:today(),s:S.stars[id]||0};S.stars[id]=3;save();confetti();re();toast(SID[id].en+': approved, 3 stars')});
+ document.querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{const id=b.dataset.au,A=appv();S.stars[id]=A[id].s;delete A[id];save();re();toast('Approval removed')})}
 function papa(){payQ();const P=pap(),e=eta(),sk=skills(),Q=questList(),lv=Math.min(COACH.length-1,Math.floor(P.xp/150)),wk=weekDays(),pt=(S.pt||{})[wk[0]],last=P.gr[P.gr.length-1],full=Object.keys(S.cr||{}).filter(d=>S.cr[d].n>=9).length;
  const mon=[];{const s=new Date(2026,11,1);for(let i=0;i<15;i++)mon.push(new Date(s.getFullYear(),s.getMonth()+i,1))}
  const mk=d=>d.getFullYear()*12+d.getMonth(),m2=e.d2===null?null:mk(addD(e.d2)),m1=e.d1===null?null:mk(addD(e.d1)),mn=mk(new Date());
@@ -2208,6 +2255,7 @@ function papa(){payQ();const P=pap(),e=eta(),sk=skills(),Q=questList(),lv=Math.m
  const heat=Array.from({length:28},(_,i)=>{const d=fmt(addD(i-27)),c=(S.cr||{})[d],n=c?c.n:0;return`<i title="${d}: ${n} of 9" style="${n?`background:${n>=9?'#1fae55':n>=6?'#7fcf5b':n>=3?'#ffcc33':'#ffb27a'}`:''}">${n||''}</i>`}).join('');
  const cardG=(g,n,need,cls)=>{const pc=Math.min(100,Math.round(e.tot/need*100));return`<div class="gc ${cls}"><small>Estimated date for a grade ${g}</small><b>${n===0?'Practice goal reached':n===null?'Paused':'around '+approx(n)}</b><small>${n===0?'Ask her teacher how close it is now.':n===null?'No practice in the last weeks, so no date.':'about '+n+' days from today'}</small><div class="lvbar"><i style="width:${pc}%"></i></div><small>${Math.floor(e.tot)} of ${need} practice days</small></div>`};
  ov(`<div class="pz"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Papa zone</h2><button class="btn w" id="pcl">Close</button></div>
+  ${approveH()}
   <div class="gcards">${cardG(2,e.d2,e.n2,'two')}${cardG(1,e.d1,e.n1,'one')}</div>
   <p style="margin:0;font-size:14px;color:var(--mute)">${e.real?`Based on her real pace: ${e.pace.toFixed(1)} full practice days a week.`:`No real pace yet, so this assumes 5 full days a week. After ${e.el?e.days+' more day'+(e.days===1?'':'s'):'one week'} it switches to her own pace.`} Weak skills push the dates back, strong ones pull them in. This is a practice estimate, not a school formula: only her teacher gives the grade. Enter each real grade below to correct it.</p>
   <div><div class="cal">${calH}</div><p style="margin:4px 0 0;font-size:13px;color:var(--mute)">December 2026 to February 2028. Yellow frames: July 2027 report, and the February 2028 report used for Gymnasium.</p></div>
@@ -2220,9 +2268,9 @@ function papa(){payQ();const P=pap(),e=eta(),sk=skills(),Q=questList(),lv=Math.m
   <div id="pppr" style="background:#fff8d6;border-radius:16px;padding:12px 14px"><b style="font:600 19px Fredoka,sans-serif">Paper text: ${esc(WT9[paperTask()][0])}</b><p style="margin:4px 0">${pt?(pt.g?'Graded this week: '+pt.g+'. Next text on Monday.':'She is finished! Photograph it and send it to Claude with “Correct Lidia\'s text and give it a grade”. Then tap the grade:'):'Not written yet. She finds it in the Schreib-Studio.'}</p>${pt&&!pt.g?`<div class="row" style="justify-content:flex-start">${[1,2,3,4,5].map(g=>`<button class="btn w" data-pg="${g}">${g}</button>`).join('')}</div>`:''}</div>
   <h3>Real grade from her teacher</h3><p style="margin:0;font-size:14px;color:var(--mute)">${last?'Latest: '+last.g+' on '+last.d+'.':'Starting point: between 3 and 4, December 2026.'} Enter only report or test grades.</p><div class="row" style="justify-content:flex-start">${[1,2,3,4,5].map(g=>`<button class="btn w" data-tg="${g}">${g}</button>`).join('')}${last?'<button class="btn w" id="tgu">Undo last</button>':''}</div>
   ${(S.wr||[]).length?`<h3>Her latest stories</h3>${S.wr.slice(-3).reverse().map(w=>`<div style="border-top:1px solid var(--line);padding-top:6px"><b>${esc(w.t)}</b> <span style="color:var(--mute);font-size:13px">${w.d} · ${w.f} of 5 checks right first time</span><br>${esc(w.x)}</div>`).join('')}`:''}
-  <div class="row" style="margin-top:6px"><button class="btn" id="pdt">All details, prizes and backup</button></div></div>`);
+  <div class="row" style="margin-top:6px"><button class="btn" id="pdt">All details, prizes and backup</button><button class="btn w" id="pinc">Change PIN</button></div></div>`);
  const wf=$('#whif'),u=()=>{$('#wfn').textContent=wf.value;const x=eta(+wf.value);$('#wfo').textContent=`Grade 2: ${x.d2?'around '+approx(x.d2):'reached'} · Grade 1: ${x.d1?'around '+approx(x.d1):'reached'}`};wf.oninput=u;u();
- $('#pcl').onclick=()=>{ov('');renderHome()};$('#pdt').onclick=parents;
+ $('#pcl').onclick=()=>{ov('');renderHome()};$('#pdt').onclick=parents;$('#pinc').onclick=()=>pinNew(papa);wireApprove();
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const id=b.dataset.q;if(id==='duel'){ov('');duel();return}if(id==='paper'){$('#pppr').scrollIntoView({behavior:'smooth',block:'center'});return}wkQ()[id]=1;save();papa()});
  document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const g=+b.dataset.pg;S.pt[wk[0]].g=g;gain((6-g)*10);save();confetti();papa()});
  document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{P.gr.push({d:today(),g:+b.dataset.tg});save();papa();toast('Saved. The dates are updated.')});const un=$('#tgu');if(un)un.onclick=()=>{P.gr.pop();save();papa()}
@@ -2240,7 +2288,7 @@ function kidGoal(){const e=eta(),g=e.d2===0?1:2,need=g===2?e.n2:e.n1,n=g===2?e.d
  return`<b>Reise zur Note ${g}</b><div class="gbar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(3,pc)}%"></i></div><small>${n===0?'Geschafft! Zeig das Papa!':n===null?'Mach heute eine Station, dann geht die Reise weiter!':(e.real?'Bei deinem Tempo: ':'Mit 5 Tagen pro Woche: ')+approx(n,'de-AT')+'.'} ${Math.floor(e.tot)} von ${need} Übungstagen.</small><small style="margin-top:4px">👨 Papa hat ${q} von 5 Aufgaben geschafft. Welt ${WL()} von 4.</small>`}
 function stickers(){const K=Object.keys(S.stk||{}).sort();ov(`<h2>Sticker-Album</h2><p class="prompt" style="text-align:left;margin-bottom:12px">Für jeden Tag mit allen 9 Stationen bekommst du einen Sticker.</p><div class="stk">${STICK.map((e,i)=>i<K.length?`<span>${e}</span>`:'<span class="no">?</span>').join('')}</div><p class="prompt" style="margin-top:12px">${K.length} Sticker gesammelt</p><div class="row" style="margin-top:10px"><button class="btn" id="okx">Super!</button></div>`);$('#okx').onclick=()=>ov('')}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d)runDay(d.dataset.day)});
-$('#kinob').onclick=kinoHome;$('#stub').onclick=studioHome;$('#mallb').onclick=mallHome;$('#papb').onclick=papa;$('#stkb').onclick=stickers;$('#dgo').onclick=()=>{const n=dyNext();n?runDay(n[0]):studioHome()};
+$('#kinob').onclick=kinoHome;$('#stub').onclick=studioHome;$('#mallb').onclick=mallHome;$('#papb').onclick=()=>pinGate(papa);$('#stkb').onclick=stickers;$('#dgo').onclick=()=>{const n=dyNext();n?runDay(n[0]):studioHome()};
 
 function start(data){
  loadPR();PID=PR.cur||PR.list[0].id;S=loadS(PID);if(data&&data.v&&(data.t||0)>(S.t||0))S=Object.assign(def(),data);
