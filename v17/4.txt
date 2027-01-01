@@ -1,0 +1,400 @@
+  ${S.won.length?`<p style="margin:8px 0 4px;font-weight:800">Real prizes she has won</p>${S.won.map((w,i)=>[w,i]).slice(-10).reverse().map(([w,i])=>`<div class="row" style="justify-content:space-between;font-size:14px;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(w.d)}: ${esc(w.t)}</span>${w.g?'<span style="color:var(--mute)">Given ✓</span>':`<button class="btn w" style="min-height:36px;font-size:14px;padding:4px 12px" data-wg="${i}">Mark as given</button>`}</div>`).join('')}`:'<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">No real prize won yet.</p>'}
+  ${schuleParentH()}
+  <h3>Backup</h3>
+  <p style="margin:0;font-size:14px;color:var(--mute)">Copy this code now and then and keep it, for example in a message to yourself. Paste it on any device to bring her progress back.</p>
+  <textarea id="bk" readonly style="width:100%;height:64px;font:12px/1.3 monospace;border:2px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;overflow-wrap:anywhere"></textarea>
+  <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn w" id="bkc">Copy code</button><button class="btn w" id="bkr">Restore from a code</button></div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn w" id="rst">Reset progress</button><button class="btn" id="cls">Save and close</button></div>`);
+ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#bk').value=code;
+ $('#bkc').onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast('Code copied'),()=>{$('#bk').select();toast('Select the code and copy it')})}catch(e){$('#bk').select();toast('Select the code and copy it')}};
+ $('#bkr').onclick=e=>{const t=$('#bk');if(t.readOnly){t.readOnly=false;t.value='';t.placeholder='Paste the code here, then tap Restore now';t.focus();e.target.textContent='Restore now';return}
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!o||o.v!==2)throw 0;S=Object.assign(def(),o);save();ov('');renderHome();toast('Progress restored')}catch(x){toast('That code did not work')}};
+ document.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{S.won[+b.dataset.wg].g=1;save();b.outerHTML='<span style="color:var(--mute)">Given ✓</span>'});
+ $('#cls').onclick=()=>{S.reward=$('#rw').value.trim().slice(0,60);S.prizes=[0,1].map(i=>({t:$('#p'+i+'t').value.trim().slice(0,40),w:Math.max(0,Math.min(50,+$('#p'+i+'w').value||0))}));S.pw={c:Math.max(5,Math.min(1000,+$('#pwc').value||75)),m:Math.max(1,Math.min(10,+$('#pwm').value||1)),s:Array.from({length:8},(_,i)=>$('#pw'+i).value.trim().slice(0,24))};save();ov('');renderHome()};
+ $('#rst').onclick=e=>{if(e.target.dataset.sure){const nm=S.name,rw=S.reward;S=def();S.name=nm;S.reward=rw;S.asked=1;save();ov('');renderHome()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to erase everything'}};
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,b.dataset.slow?.6:undefined);
+ const st=e.target.closest('.st');if(st)startRound(ST[+st.dataset.i].id);
+ const g=e.target.closest('[data-go]');if(g)startRound(g.dataset.go)});
+$('#back').onclick=()=>{if(RV&&RV.state==='rec'&&DICT)DICT.stop().catch(()=>{});show('home')};
+$('#back2').onclick=()=>show('home');
+$('#mixb').onclick=()=>startRound('mix');
+$('#sachb').onclick=()=>{sachHome();say('Sachunterricht! Heute üben wir Müll trennen.')};
+$('#sback').onclick=()=>{if(REC&&REC.state==='recording')REC.stop();if(BACK)BACK();else show('home')};
+$('#schb').onclick=schuleHome;
+$('#arcb').onclick=arcadeHome;
+$('#gate').onclick=()=>{const W=WL(),n3=ST.filter(x=>(S.stars[x.id]||0)>=3).length;
+ if(S.done){ov(`<div style="text-align:center"><h2>Note 1 geschafft! 🏆</h2><p>Du hast alle vier Welten geschafft. Super, ${esc(S.name||'')}!</p><div class="row"><button class="btn" id="okx">Juhu!</button></div></div>`);$('#okx').onclick=()=>ov('');confetti();return}
+ if(!gateOpen()){const miss=ST.filter(x=>(S.stars[x.id]||0)<3).map(x=>x.name);
+  ov(`<div style="text-align:center"><h2>${W<4?'Das Tor zur nächsten Welt: '+WORLDS[W].n:'Die Note-1-Burg'}</h2><p>Hol dir an allen neun Stationen <b>3 Sterne</b>, dann geht ${W<4?'das Tor':'die Burg'} auf. Du hast schon ${n3} von 9.</p><p style="color:var(--mute)">Noch offen: ${miss.map(esc).join(', ')}</p><div class="row"><button class="btn" id="okx">Los geht's!</button></div></div>`);$('#okx').onclick=()=>ov('');say('Hol dir an allen Stationen drei Sterne!');return}
+ if(W<4){S.wst[W]=S.stars;S.world=W+1;S.stars={};S.last='';save();
+  ov(`<div style="text-align:center"><h2>Willkommen in Welt ${W+1}: ${WORLDS[W].n}!</h2><p>Hier werden die Aufgaben schwerer und die Geschichten länger. Du schaffst das!</p><div class="row"><button class="btn" id="okx">Weiter!</button></div></div>`);
+  $('#okx').onclick=()=>{ov('');renderHome()};confetti();setTimeout(confetti,900);say('Willkommen in Welt '+(W+1)+'! '+WORLDS[W].n+'!')}
+ else{S.done=1;S.wst[4]=S.stars;save();ov(`<div style="text-align:center"><h2>Note 1 geschafft! 🏆</h2><p>Du hast alle vier Welten geschafft und bist auf Note-1-Niveau. Zeig das Papa!</p><div class="row"><button class="btn" id="okx">Juhu!</button></div></div>`);$('#okx').onclick=()=>{ov('');renderHome()};confetti();setTimeout(confetti,900);setTimeout(confetti,1800);say('Note eins geschafft! Super gemacht!')}
+};
+$('#wardb').onclick=()=>{show('ward');renderWard()};
+$('#parb').onclick=()=>pinGate(parents);
+$('#whob').onclick=players;
+const weekPts=st=>weekDays().reduce((a,d)=>a+(st.days[d]||0)+(st.chest[d]?10:0),0);
+function players(pick){
+ const rows=PR.list.map(p=>{const st=p.id===PID?S:loadS(p.id);return{p,st,pts:weekPts(st)}}).sort((a,b)=>b.pts-a.pts);
+ const med=['#ffcc33','#cfd6e6','#e0a06a'];
+ ov(`<h2>${pick?'Wer spielt?':'Spieler &amp; Rangliste'}</h2><p class="prompt" style="margin-bottom:10px">${pick?'Tippe auf deinen Namen. Bist du neu? Schreib deinen Namen unten. ':''}Punkte diese Woche: jede richtige Antwort 1 Punkt, jede geschaffte Mission 10 Punkte. Tippe auf einen Namen, um zu wechseln.</p>
+  <div class="board">${rows.map((r,i)=>`<button class="pl${r.p.id===PID?' cur':''}" data-pid="${esc(r.p.id)}"><span class="rk" style="background:${med[i]||'#eee7d8'}">${i+1}</span>${bibi(r.st.eq)}<span class="nm"><b>${esc(r.p.name||'Ohne Namen')}</b><small>Level ${levelOf(r.st).l} · ${streakOf(r.st)} Tage Serie${r.p.id===PID?' · spielt gerade':''}</small></span><span class="pt">${r.pts}<small>Punkte</small></span></button>`).join('')}</div>
+  <div class="row" style="justify-content:flex-start;margin-top:14px;flex-wrap:nowrap"><input id="np" placeholder="Name der neuen Person" maxlength="20" style="flex:1;margin:0"><button class="btn" id="addp">Dazu</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn w" id="clsp">Schließen</button></div>`);
+ document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>switchTo(b.dataset.pid));
+ const add=()=>{const n=$('#np').value.trim().slice(0,20);if(!n){$('#np').focus();return}const id='p'+Date.now().toString(36);PR.list.push({id,name:n});savePR();ROSTER&&setTimeout(writeRoster,50);const st=def();st.name=n;st.asked=1;st.t=Date.now();try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}switchTo(id)};
+ $('#addp').onclick=add;$('#np').onkeydown=e=>{if(e.key==='Enter')add()};$('#clsp').onclick=()=>ov('');
+}
+function switchTo(id){
+ if(id===PID){ov('');return}pushNow();PID=id;PR.cur=id;
+ if(PR.temp&&PR.temp!==id&&!loadS(PR.temp).asked){PR.list=PR.list.filter(p=>p.id!==PR.temp);try{localStorage.removeItem(skey(PR.temp))}catch(e){}delete PR.temp}
+ savePR();S=loadS(id);ov('');show('home');syncProfile();
+ if(S.name)say('Hallo '+S.name+'!');toast('Jetzt spielt: '+(S.name||'Ohne Namen'));
+}
+$('#chestb').onclick=wheel;
+function wheel(){
+ const t=today();if(S.chest[t])return;const P=S.prizes||[];
+ const segs=[{k:'g',v:10,w:20},{k:'r',i:0},{k:'g',v:15,w:15},{k:'a',w:9},{k:'g',v:25,w:7},{k:'r',i:1},{k:'g',v:10,w:20},{k:'g',v:15,w:15}]
+  .map(s=>s.k!=='r'?s:P[s.i]&&P[s.i].t?{k:'r',t:P[s.i].t,w:Math.max(0,Math.min(50,+P[s.i].w||0))}:{k:'g',v:20,w:8});
+ const cols=['#ffcc33','#ff4f79','#2fb0ff','#8a4dff','#1fae55','#ff8a2b','#ffcc33','#2fb0ff'],C=150,Rr=144;
+ const lab=s=>s.k==='g'?s.v+' Steine':s.k==='a'?'Geschenk für Bibi':s.t.slice(0,20);
+ const sv=segs.map((s,i)=>{const a0=(i*45-112.5)*Math.PI/180,a1=a0+Math.PI/4;
+  return`<path d="M${C} ${C}L${(C+Rr*Math.cos(a0)).toFixed(1)} ${(C+Rr*Math.sin(a0)).toFixed(1)}A${Rr} ${Rr} 0 0 1 ${(C+Rr*Math.cos(a1)).toFixed(1)} ${(C+Rr*Math.sin(a1)).toFixed(1)}Z" fill="${cols[i]}" stroke="#fff" stroke-width="3"/>
+  <g transform="rotate(${i*45} ${C} ${C})"><text transform="translate(${C} ${C-84}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s.k==='r'?12:14}" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="3" paint-order="stroke">${esc(lab(s))}</text></g>`}).join('');
+ ov(`<div style="text-align:center"><h2>Glücksrad</h2><p class="prompt">Mission geschafft! Drehe einmal. Was gewinnst du heute?</p>
+  <div class="wheel"><div class="ptr"></div><svg id="whl" viewBox="0 0 300 300">${sv}<circle cx="150" cy="150" r="28" fill="#fff" stroke="#e4dccb" stroke-width="4"/></svg><span class="hub">${bibi(S.eq)}</span></div>
+  <p id="wres" class="big m" style="min-height:1.2em;margin:10px 0"></p>
+  <div class="row"><button class="btn p" id="spin">Drehen!</button></div></div>`);
+ $('#spin').onclick=()=>{
+  const b=$('#spin');b.disabled=true;let tw=segs.reduce((a,s)=>a+s.w,0)*Math.random(),idx=0;while((tw-=segs[idx].w)>0)idx++;
+  const s=segs[idx],red=matchMedia('(prefers-reduced-motion: reduce)').matches,rot=360*6-idx*45+(Math.random()*24-12);
+  const w=$('#whl');w.style.transition=red?'none':'transform 4.6s cubic-bezier(.15,.7,.15,1)';w.style.transform=`rotate(${rot}deg)`;
+  S.chest[t]=1;gain(0,10);let msg,spk;
+  if(s.k==='g'){gain(s.v);msg='+'+s.v+' Glitzersteine!';spk=s.v+' Glitzersteine für dich!'}
+  else if(s.k==='a'){const un=ACC.filter(a=>a.slot!=='pet'&&!S.owned.includes(a.id));if(un.length){const a=un[Math.random()*un.length|0];S.owned.push(a.id);S.eq[a.slot]=a.id;msg='Geschenk für Bibi: '+a.a+' '+a.n+'!';spk=msg}else{gain(30);msg='+30 Glitzersteine!';spk=msg}}
+  else{S.won.push({d:t,t:s.t,g:0});msg='Hauptgewinn: '+s.t+'! Zeig das Papa!';spk='Hauptgewinn! '+s.t+'!'}
+  save();
+  setTimeout(()=>{$('#wres').textContent=msg;say(spk);confetti();if(s.k==='r')setTimeout(confetti,900);
+   b.disabled=false;b.textContent='Super!';b.onclick=()=>{ov('');renderHome();if(weekDays().filter(d=>S.chest[d]).length===5){toast(S.reward?'Wochen-Belohnung: '+S.reward+'!':'Wochen-Belohnung geschafft!');confetti()}}},red?200:4800);
+ };
+}
+document.addEventListener('keydown',e=>{if($('#game').hidden||$('#ov').innerHTML)return;const q=R&&R.qs&&R.qs[R.i];if(!q)return;
+ if(e.key==='Enter'&&$('#nx')){e.preventDefault();next();return}
+ if(q.type==='mc'&&!q.done&&/^[1-4]$/.test(e.key)&&+e.key<=q.opts.length)answerMC(+e.key-1)});
+
+/* ---------- Sachunterricht ---------- */
+/* ---------- Bibis Schule: content ---------- */
+let BACK=null,CLEAN=null;
+const WS=()=>{if(!S.ws)S.ws={};return S.ws};
+const wsT=t=>WS()[t]||(WS()[t]={step:0,st:0});
+const mcq=(o)=>Object.assign({type:'mc'},o);
+const pick1=a=>a[Math.random()*a.length|0];
+/* article word bank: [word, article, rule] */
+const AB=[['Zeitung','die','ung'],['Wohnung','die','ung'],['Übung','die','ung'],['Heizung','die','ung'],['Rechnung','die','ung'],['Zeichnung','die','ung'],['Freiheit','die','heit'],['Gesundheit','die','heit'],['Kindheit','die','heit'],['Möglichkeit','die','keit'],['Süßigkeit','die','keit'],['Freundschaft','die','schaft'],['Mannschaft','die','schaft'],['Lektion','die','ion'],['Station','die','ion'],['Bäckerei','die','ei'],
+ ['Mädchen','das','chen'],['Brötchen','das','chen'],['Kätzchen','das','chen'],['Häuschen','das','chen'],['Büchlein','das','lein'],['Fräulein','das','lein'],['Lesen','das','inf'],['Schwimmen','das','inf'],['Museum','das','um'],['Zentrum','das','um'],['Instrument','das','ment'],
+ ['Montag','der','zeit'],['Freitag','der','zeit'],['Januar','der','zeit'],['Mai','der','zeit'],['Sommer','der','zeit'],['Winter','der','zeit'],['Lehrer','der','er'],['Bäcker','der','er'],['Fahrer','der','er'],['Frühling','der','ling'],['Schmetterling','der','ling'],['Liebling','der','ling'],
+ ['Mülltonne','die','komp'],['Haustür','die','komp'],['Schulbuch','das','komp'],['Apfelbaum','der','komp'],['Fußball','der','komp'],['Kinderzimmer','das','komp']];
+const AR={ung:'Wörter mit -ung haben immer die.',heit:'Wörter mit -heit haben immer die.',keit:'Wörter mit -keit haben immer die.',schaft:'Wörter mit -schaft haben immer die.',ion:'Wörter mit -ion haben immer die.',ei:'Wörter mit -ei am Ende haben meistens die.',chen:'Wörter mit -chen haben immer das.',lein:'Wörter mit -lein haben immer das.',inf:'Wenn ein Tunwort ein Nomen wird, hat es das: das Lesen.',um:'Wörter mit -um haben meistens das.',ment:'Wörter mit -ment haben meistens das.',zeit:'Tage, Monate und Jahreszeiten haben der.',er:'Wörter mit -er für Menschen haben meistens der.',ling:'Wörter mit -ling haben meistens der.',komp:'Bei zusammengesetzten Nomen bestimmt das letzte Wort den Artikel.'};
+/* spelling bank: [right, wrong1, wrong2?, rule] */
+const SB2=[['Sonne','Sone','','dop'],['Mutter','Muter','','dop'],['Teller','Teler','','dop'],['Ball','Bal','','dop'],['Kamm','Kam','','dop'],['Wasser','Waser','','dop'],['Himmel','Himel','','dop'],['Puppe','Pupe','','dop'],['Suppe','Supe','','dop'],['Brille','Brile','','dop'],['Mülltonne','Mültonne','','dop'],['Schiff','Schif','','dop'],
+ ['Zucker','Zuker','Zukker','ck'],['Decke','Deke','Dekke','ck'],['Jacke','Jake','Jakke','ck'],['Glocke','Gloke','Glokke','ck'],['Katze','Kaze','Kazze','tz'],['Mütze','Müze','Müzze','tz'],['Platz','Plaz','Plazz','tz'],['Pfütze','Pfüze','Pfüzze','tz'],
+ ['Biene','Bine','Bihne','ie'],['Spiel','Spil','Spihl','ie'],['Tier','Tir','Tihr','ie'],['Brief','Brif','Brihf','ie'],['Liebe','Libe','Lihbe','ie'],['Wiese','Wise','Wihse','ie'],
+ ['Straße','Strasse','Strase','ss'],['Fuß','Fuss','Fus','ss'],['Fluss','Fluß','Flus','ss'],['Schloss','Schloß','Schlos','ss'],['Kuss','Kuß','Kus','ss'],['groß','gross','gros','ss']];
+const SR2={dop:'Nach einem kurzen Vokal kommt ein doppelter Mitlaut.',ck:'Nach einem kurzen Vokal schreibt man ck, nicht kk.',tz:'Nach einem kurzen Vokal schreibt man tz, nicht zz.',ie:'Ein langes i schreibt man meistens ie.',ss:'Nach einem langen Vokal schreibt man ß, nach einem kurzen ss.'};
+/* verbs: [infinitive, er-present, er-Mitvergangenheit, er-Vergangenheit (Perfekt)] */
+const VB=[['spielen','spielt','spielte','hat gespielt'],['lachen','lacht','lachte','hat gelacht'],['malen','malt','malte','hat gemalt'],['kaufen','kauft','kaufte','hat gekauft'],['gehen','geht','ging','ist gegangen'],['laufen','läuft','lief','ist gelaufen'],['fahren','fährt','fuhr','ist gefahren'],['essen','isst','aß','hat gegessen'],['trinken','trinkt','trank','hat getrunken'],['lesen','liest','las','hat gelesen'],['schreiben','schreibt','schrieb','hat geschrieben'],['sehen','sieht','sah','hat gesehen'],['kommen','kommt','kam','ist gekommen'],['schlafen','schläft','schlief','hat geschlafen'],['finden','findet','fand','hat gefunden'],['singen','singt','sang','hat gesungen'],['schwimmen','schwimmt','schwamm','ist geschwommen'],['springen','springt','sprang','ist gesprungen']];
+const ZN=['Gegenwart','Mitvergangenheit','Vergangenheit'];
+const ZS=[['Heute','Jetzt','Gerade'],['Gestern','Früher','Letzte Woche'],['Gestern','Am Wochenende','Letzten Sommer']];
+/* word types: [word, type] */
+const WB=[['Hund','Nomen'],['Schule','Nomen'],['Freude','Nomen'],['Baum','Nomen'],['Angst','Nomen'],['Lehrerin','Nomen'],['Mülltonne','Nomen'],['laufen','Verb'],['spielen','Verb'],['essen','Verb'],['schreiben','Verb'],['trennen','Verb'],['lachen','Verb'],['schlafen','Verb'],['schön','Adjektiv'],['groß','Adjektiv'],['lustig','Adjektiv'],['schnell','Adjektiv'],['leise','Adjektiv'],['bunt','Adjektiv'],['müde','Adjektiv']];
+const WN={Nomen:'Nomen (Namenwort)',Verb:'Verb (Zeitwort)',Adjektiv:'Adjektiv (Eigenschaftswort)'};
+const WT2={Nomen:'Kannst du der, die oder das davor sagen? Dann ist es ein Nomen.',Verb:'Kannst du „ich …“ davor sagen? Dann ist es ein Verb.',Adjektiv:'Passt es in „Das ist …“? Dann ist es ein Adjektiv.'};
+/* plural: [singular, article, plural, wrong1, wrong2] */
+const PB=[['Blume','die','Blumen','Blumes','Blümer'],['Katze','die','Katzen','Katzes','Kätze'],['Tasche','die','Taschen','Tasches','Täsche'],['Hund','der','Hunde','Hunds','Hünde'],['Tisch','der','Tische','Tischen','Tischer'],['Baum','der','Bäume','Baume','Baumen'],['Buch','das','Bücher','Buche','Buchs'],['Kind','das','Kinder','Kinde','Kinds'],['Haus','das','Häuser','Hause','Hauser'],['Auto','das','Autos','Auton','Autoe'],['Apfel','der','Äpfel','Apfels','Apfeln'],['Vogel','der','Vögel','Vogels','Vogeln'],['Maus','die','Mäuse','Mausen','Mause'],['Hand','die','Hände','Handen','Hands'],['Glas','das','Gläser','Glase','Glasen'],['Zeitung','die','Zeitungen','Zeitunge','Zeitungs'],['Tonne','die','Tonnen','Tonnes','Tönne'],['Flasche','die','Flaschen','Flasches','Fläsche'],['Dose','die','Dosen','Doses','Döse'],['Lehrer','der','Lehrer','Lehrers','Lehreren']];
+/* sentences for satz: [words..., end] */
+const SZ=[['Der Hund bellt laut','.'],['Wo wohnst du','?'],['Pass auf','!'],['Lidia liest ein Buch','.'],['Wann kommt der Bus','?'],['Achtung, da kommt ein Auto','!'],['Wir trennen den Müll','.'],['Hast du Hunger','?'],['Die Katze schläft','.'],['Was machst du heute','?'],['Hilfe','!'],['Im Winter schneit es','.']];
+const GKW=[['hund',1,'Mein ___ bellt.'],['laufen',0,'Wir ___ schnell.'],['schön',0,'Das Bild ist ___.'],['freude',1,'Ich springe vor ___.'],['angst',1,'Tom hat ___.'],['spielen',0,'Wir ___ im Hof.'],['groß',0,'Der Baum ist ___.'],['schule',1,'Die ___ ist aus.'],['wien',1,'Ich wohne in ___.'],['lustig',0,'Der Film war ___.'],['baum',1,'Der ___ ist hoch.'],['essen',0,'Wir ___ eine Suppe.'],['essen',1,'Das ___ ist fertig.'],['mut',1,'Bibi hat viel ___.'],['schnell',0,'Das Auto fährt ___.'],['lidia',1,'Das ist ___.'],['müll',1,'Der ___ stinkt.'],['trennen',0,'Wir ___ den Müll.'],['tonne',1,'Die ___ ist voll.'],['bunt',0,'Die Blätter sind ___.'],['glück',1,'Das bringt ___.'],['schwimmen',1,'Das ___ macht Spaß.'],['schwimmen',0,'Fische ___ im See.']];
+/* question generators */
+function gArt(n,hint){return shuf(AB).slice(0,n).map(([w,a,r])=>mcq({key:'a:'+w,big:w,speak:w,prompt:'In welches Haus zieht das Wort?',opts:['der','die','das'],ans:a,cls:o=>o,oc:'houses',okT:a+' '+w+'! '+AR[r],badT:'Es heißt: '+a+' '+w+'. '+AR[r],hint:hint?'Schau auf das Ende vom Wort! '+AR[r].replace(/ haben.*$/,'…'):''}))}
+function gSp(n,hint){return shuf(SB2).slice(0,n).map(([r,w1,w2,k])=>mcq({key:'sp:'+r,big:'🔊',auto:1,speak:r,prompt:'Hör gut zu. Wie schreibt man das Wort?',opts:shuf([r,w1].concat(w2?[w2]:[])),ans:r,okT:r+'! '+SR2[k],badT:'Richtig ist: '+r+'. '+SR2[k],hint:hint?'Hör auf den Vokal: Klingt er kurz oder lang?':''}))}
+function gZeit(n,hint){return shuf(VB).slice(0,n).map(v=>{const z=Math.random()*3|0,sig=pick1(ZS[z]),f=[v[1],v[2],v[3]],subj=pick1(['Lidia','Bibi','mein Bruder','die Lehrerin']);
+ const obj={spielen:'Fußball',lachen:'laut',malen:'ein Bild',kaufen:'Brot',gehen:'in die Schule',laufen:'in den Park',fahren:'nach Wien',essen:'einen Apfel',trinken:'Saft',lesen:'ein Buch',schreiben:'einen Brief',sehen:'einen Vogel',kommen:'nach Hause',schlafen:'lange',finden:'einen Stein',singen:'ein Lied',schwimmen:'im See',springen:'hoch'}[v[0]];
+ const ans=f[z],full=z===2?sig+' '+ans.split(' ')[0]+' '+subj+' '+obj+' '+ans.split(' ')[1]+'.':sig+' '+ans+' '+subj+' '+obj+'.';
+ return mcq({key:'z:'+v[0]+z,big:sig+' … ('+v[0]+')',speak:sig+'. '+v[0],prompt:'Zeitmaschine: '+['⏺ Gegenwart','⏪ Mitvergangenheit','⏪ Vergangenheit'][z]+'. Welche Form passt?',opts:shuf(f),ans,okT:full,badT:'Richtig: '+full+' ('+ZN[z]+')',hint:hint?['„Heute“ heißt jetzt: Gegenwart, wie „er spielt“.','In Geschichten über gestern: Mitvergangenheit, wie „er spielte“.','Beim Erzählen: Vergangenheit mit hat oder ist, wie „er hat gespielt“.'][z]:''})})}
+function gWa(n,hint){return shuf(WB).slice(0,n).map(([w,t])=>mcq({key:'wa:'+w,big:w,speak:w,prompt:'Welche Wortart ist das?',opts:['Nomen','Verb','Adjektiv'],ans:t,lab:o=>esc(WN[o]),okT:w+' ist ein '+WN[t]+'.',badT:w+' ist ein '+WN[t]+'. '+WT2[t],hint:hint?'Probier: „der/die/das …“, „ich …“ oder „Das ist …“.':''}))}
+function gGk(n,hint){return shuf(GKW).slice(0,n).map(([w,g,c])=>{const U=w[0].toUpperCase()+w.slice(1),W=g?U:w,full=c.replace('___',W);return mcq({key:'gk:'+w+g,big:c,speak:full,prompt:'Groß oder klein?',opts:[U,w],ans:W,okT:full+(g?' Nomen und Namen schreibt man groß.':' Hier ist es kein Nomen, also klein.'),badT:'Richtig: '+full+(g?' Nomen und Namen schreibt man groß.':' Hier ist es kein Nomen, also klein.'),hint:hint?'Ist es in diesem Satz ein Ding, ein Name oder ein Gefühl? Dann groß.':''})})}
+function gPl(n,hint){return shuf(PB).slice(0,n).map(([s,a,p,w1,w2])=>mcq({key:'pl:'+s,big:a+' '+s+' → die …',speak:a+' '+s,prompt:'Einer, viele: Wie heißt die Mehrzahl?',opts:shuf([p,w1,w2]),ans:p,okT:'die '+p+'! In der Mehrzahl heißt es immer die.',badT:'Richtig: die '+p+'.',hint:hint?'Sag laut: eine '+s+', zwei …':''}))}
+function gSatz(n,hint){return shuf(SZ).slice(0,n).map(([s,e])=>mcq({key:'sz:'+s,big:s+' …',speak:s,prompt:'Welches Satzzeichen kommt ans Ende?',opts:['.','?','!'],ans:e,lab:o=>({'.':'. Punkt','?':'? Fragezeichen','!':'! Rufzeichen'})[o],okT:s+e,badT:'Richtig: '+s+e+' '+(e==='?'?'Eine Frage braucht ein Fragezeichen.':e==='!'?'Ein Ruf oder Befehl braucht ein Rufzeichen.':'Ein normaler Satz endet mit Punkt.'),hint:hint?'Ist es eine Frage, ein Ruf oder ein normaler Satz?':''}))}
+/* topics */
+const HOUSES=`<div class="houses3">${[['der','der Montag · der Lehrer · der Frühling'],['die','die Zeitung · die Freiheit · die Mannschaft'],['das','das Mädchen · das Büchlein · das Lesen']].map(([a,x])=>`<div class="hs ${a}"><b>${a}</b><span>${x}</span></div>`).join('')}</div>`;
+const TOP=[
+{id:'artikel',st:'artikel',n:'Artikel-Häuser',s:'der, die, das',ic:'🏠',col:'#2667f0',gen:gArt,
+ det:[{w:['die Zeitung','die Wohnung','die Zeichnung','die Rechnung','die Übung','die Heizung'],q:'Detektiv-Frage: Was haben alle Wörter gemeinsam?',o:['Alle enden mit -ung','Alle sind Tiere','Alle haben fünf Buchstaben'],a:0,r:'Super, Detektivin! Wörter mit -ung haben immer den Artikel die.'},
+  {w:['das Mädchen','das Kätzchen','das Häuschen','das Brötchen'],q:'Und diese Wörter?',o:['Alle enden mit -chen','Alle sind rot','Alle sind Verben'],a:0,r:'Genau! Wörter mit -chen haben immer das.'}],
+ cards:[{t:'Drei Häuser',x:'Jedes Nomen wohnt in einem Haus. Im blauen Haus wohnen die der-Wörter. Im roten Haus wohnen die die-Wörter. Im grünen Haus wohnen die das-Wörter.',vis:HOUSES},
+  {t:'Das die-Haus',x:'Wörter mit -ung, -heit, -keit, -schaft und -ion wohnen immer im die-Haus.',ex:['die Zeitung','die Freiheit','die Süßigkeit','die Mannschaft','die Station']},
+  {t:'Das das-Haus',x:'Kleine Sachen mit -chen und -lein wohnen im das-Haus. Wenn ein Tunwort ein Nomen wird, auch: das Lesen, das Spielen.',ex:['das Mädchen','das Büchlein','das Lesen']},
+  {t:'Das der-Haus',x:'Tage, Monate und Jahreszeiten wohnen im der-Haus. Auch viele Wörter mit -er für Menschen und mit -ling.',ex:['der Montag','der Mai','der Winter','der Lehrer','der Schmetterling']},
+  {t:'Zusammengesetzte Nomen',x:'Bei zusammengesetzten Nomen bestimmt das letzte Wort das Haus. Der Müll und die Tonne: die Mülltonne.',ex:['die Tonne → die Mülltonne','der Ball → der Fußball']},
+  {t:'Bibis Trick',x:'Lerne jedes Nomen immer mit seinem Artikel, wie einen Vornamen und Nachnamen!',ex:['nicht: Zeitung','sondern: die Zeitung']}],
+ rule:{q:'Bibi hat die Regel vergessen! Welcher Satz stimmt?',o:['Wörter mit -ung haben immer die.','Wörter mit -ung haben immer der.','Lange Wörter haben immer das.'],a:0}},
+{id:'mitlaute',st:'recht',n:'Kurz oder lang?',s:'nn, ck, tz, ie, ß',ic:'🎵',col:'#e8345c',gen:gSp,
+ det:[{w:['Sonne','Mutter','Teller','Ball','Kamm','Wasser'],q:'Detektiv-Frage: Sprich die Wörter laut. Was fällt dir auf?',o:['Kurzer Vokal, dann zwei gleiche Mitlaute','Alle sind Namen','Alle haben ein ie'],a:0,r:'Stark! Nach einem kurzen Vokal kommen zwei gleiche Mitlaute.'},
+  {w:['Biene','Spiel','Tier','Brief','Wiese'],q:'Und hier?',o:['Ein langes i schreibt man ie','Ein kurzes i schreibt man ie','Alle haben zwei Mitlaute'],a:0,r:'Richtig! Ein langes i schreibt man meistens ie.'}],
+ cards:[{t:'Kurz oder lang?',x:'Vokale sind a, e, i, o, u. Sie klingen manchmal kurz und manchmal lang. Hör genau: Hase ist lang. Tasse ist kurz.',ex:['Hase: lang','Tasse: kurz']},
+  {t:'Der schnelle Vokal',x:'Ein kurzer Vokal ist so schnell, dass er zwei Mitlaute braucht, um ihn zu fangen! Darum: Sonne, Ball, Mutter, Mülltonne.',ex:['Son-ne','Mut-ter','Müll-ton-ne']},
+  {t:'ck und tz',x:'Statt kk schreibt man ck. Statt zz schreibt man tz.',ex:['Zucker','Decke','Katze','Mütze']},
+  {t:'Das lange i',x:'Ein langes i schreibt man meistens ie.',ex:['Biene','Spiel','Tier','Brief']},
+  {t:'ß oder ss?',x:'Nach einem langen Vokal schreibt man ß. Nach einem kurzen Vokal schreibt man ss.',ex:['Straße, Fuß: lang','Wasser, Fluss: kurz']}],
+ rule:{q:'Bibi fragt: Warum schreibt man Sonne mit nn?',o:['Weil das o kurz ist','Weil das o lang ist','Weil Sonne gelb ist'],a:0}},
+{id:'zeit',st:'zeit',n:'Die Zeitmaschine',s:'Gegenwart und Vergangenheit',ic:'⏳',col:'#0096b8',gen:gZeit,
+ det:[{w:['Heute spiele ich.','Gestern spielte ich.','Gestern habe ich gespielt.'],q:'Detektiv-Frage: Was passiert, wenn wir nach gestern reisen?',o:['Das Verb verändert sich','Das Nomen verschwindet','Nichts passiert'],a:0,r:'Genau! Das Verb zeigt, wann etwas passiert.'}],
+ cards:[{t:'Die Zeitmaschine',x:'Verben sind Zeitreisende. Sie zeigen, wann etwas passiert: jetzt oder früher.',vis:'<div class="tm"><span>⏪ gestern</span><b>⏳</b><span>⏺ heute</span></div>'},
+  {t:'Gegenwart',x:'Das passiert jetzt. Signalwörter: heute, jetzt, gerade.',ex:['Heute spielt Lidia.','Jetzt liest Bibi.']},
+  {t:'Mitvergangenheit',x:'So schreibt man Geschichten über früher.',ex:['Gestern spielte Lidia.','Bibi las ein Buch.','Er lief schnell.']},
+  {t:'Vergangenheit',x:'So erzählt man, was passiert ist: mit hat oder ist.',ex:['Lidia hat gespielt.','Bibi hat gelesen.']},
+  {t:'hat oder ist?',x:'Wenn man sich von einem Ort zum anderen bewegt, nimmt man ist: gehen, laufen, fahren, schwimmen.',ex:['Ich bin gelaufen.','Wir sind gefahren.','Ich habe gegessen.']}],
+ rule:{q:'Bibi fragt: Welches Wort zeigt, dass etwas früher passiert ist?',o:['gestern','heute','jetzt'],a:0}},
+{id:'gross',st:'gross',n:'Groß oder klein?',s:'Großschreibung',ic:'Aa',col:'#f47a1f',gen:gGk,
+ det:[{w:['der Hund','die Freude','das Glück','Lidia','Wien'],q:'Detektiv-Frage: Was haben alle gemeinsam?',o:['Alle beginnen mit einem großen Buchstaben','Alle sind Verben','Alle sind kurz'],a:0,r:'Ja! Nomen und Namen schreibt man groß.'}],
+ cards:[{t:'Groß am Anfang',x:'Jeder Satz beginnt mit einem großen Buchstaben.',ex:['Heute scheint die Sonne.']},
+  {t:'Nomen sind groß',x:'Nomen schreibt man groß: Menschen, Tiere, Dinge und auch Gefühle wie Freude oder Angst.',ex:['der Hund','die Schule','die Freude']},
+  {t:'Namen sind groß',x:'Namen von Menschen, Städten und Ländern schreibt man groß.',ex:['Lidia','Wien','Österreich']},
+  {t:'Der Artikel-Test',x:'Kannst du der, die oder das davor sagen? Dann ist es ein Nomen und wird groß geschrieben!',ex:['der Mut → groß','Achtung: ich laufe → klein, das Laufen → groß']}],
+ rule:{q:'Wie findest du heraus, ob ein Wort groß geschrieben wird?',o:['Ich probiere der, die oder das davor','Ich schaue, ob es lang ist','Ich schreibe alles groß'],a:0}},
+{id:'plural',st:'plural',n:'Einer, viele',s:'Mehrzahl',ic:'+e',col:'#13994f',gen:gPl,
+ det:[{w:['die Blume → die Blumen','die Katze → die Katzen','die Tasche → die Taschen','die Tonne → die Tonnen'],q:'Detektiv-Frage: Was passiert bei Wörtern mit -e am Ende?',o:['Sie bekommen ein -n','Sie bekommen ein -s','Sie bleiben gleich'],a:0,r:'Super! Wörter mit -e bekommen in der Mehrzahl meistens ein -n.'}],
+ cards:[{t:'Einzahl und Mehrzahl',x:'Einzahl heißt eins. Mehrzahl heißt viele. In der Mehrzahl ist der Artikel immer die!',ex:['der Hund → die Hunde','das Buch → die Bücher']},
+  {t:'Viele Endungen',x:'Die Mehrzahl hat verschiedene Endungen: -e, -n, -en, -er, -s, oder sie bleibt gleich.',ex:['die Blumen','die Kinder','die Autos','die Lehrer']},
+  {t:'Die Pünktchen',x:'Oft bekommt das Wort in der Mehrzahl Pünktchen: a wird ä, o wird ö, u wird ü.',ex:['der Baum → die Bäume','das Buch → die Bücher','der Apfel → die Äpfel']},
+  {t:'Bibis Trick',x:'Wenn du nicht weißt, ob man ä oder e schreibt, denk an die Einzahl: Bäume kommt von Baum, also ä!',ex:['Bäume ← Baum','Gläser ← Glas']}],
+ rule:{q:'Welcher Artikel steht in der Mehrzahl?',o:['immer die','immer der','immer das'],a:0}},
+{id:'wortarten',st:'wortarten',n:'Wortarten',s:'Nomen, Verb, Adjektiv',ic:'NVA',col:'#8a4dff',gen:gWa,
+ det:[{w:['laufen','singen','schreiben','essen','lachen'],q:'Detektiv-Frage: Was haben diese Wörter gemeinsam?',o:['Man kann sie tun','Man kann sie anfassen','Sie sind Farben'],a:0,r:'Ja! Das sind Verben, also Zeitwörter.'}],
+ cards:[{t:'Nomen (Namenwort)',x:'Nomen sind Menschen, Tiere, Dinge und Gefühle. Sie haben einen Artikel und werden groß geschrieben.',ex:['der Hund','die Schule','die Freude']},
+  {t:'Verb (Zeitwort)',x:'Verben sagen, was man tut. Probier: ich …',ex:['ich laufe','ich spiele','ich trenne den Müll']},
+  {t:'Adjektiv (Eigenschaftswort)',x:'Adjektive sagen, wie etwas ist. Probier: Das ist …',ex:['schön','groß','lustig','leise']},
+  {t:'Bibis Probe',x:'der, die, das davor? Nomen. Ich davor? Verb. Das ist …? Adjektiv.',ex:['der Baum','ich lache','Das ist bunt.']}],
+ rule:{q:'Wie erkennst du ein Verb?',o:['Ich kann „ich …“ davor sagen','Es hat immer einen Artikel','Es ist immer groß'],a:0}},
+{id:'satz',st:'satz',n:'Satz-Baumeister',s:'Satzzeichen und Sätze',ic:'abc',col:'#c99200',gen:gSatz,
+ det:[{w:['Der Hund bellt.','Wo wohnst du?','Pass auf!'],q:'Detektiv-Frage: Was ist am Ende verschieden?',o:['Punkt, Fragezeichen, Rufzeichen','Die Farbe','Nichts'],a:0,r:'Genau! Jeder Satz hat sein Zeichen am Ende.'}],
+ cards:[{t:'Anfang und Ende',x:'Ein Satz beginnt groß und endet mit einem Zeichen.',ex:['Heute ist Montag.']},
+  {t:'Punkt',x:'Ein normaler Satz, der etwas erzählt, endet mit Punkt.',ex:['Die Katze schläft.']},
+  {t:'Fragezeichen',x:'Eine Frage endet mit Fragezeichen. Fragen beginnen oft mit W: Wer, Was, Wo, Wann, Wie.',ex:['Wo wohnst du?','Hast du Hunger?']},
+  {t:'Rufzeichen',x:'Ein Ruf oder ein Befehl endet mit Rufzeichen.',ex:['Hilfe!','Pass auf!']}],
+ rule:{q:'Womit endet eine Frage?',o:['mit einem Fragezeichen','mit einem Punkt','mit einem Komma'],a:0}}];
+const TID=Object.fromEntries(TOP.map(t=>[t.id,t]));
+const GATE=Object.fromEntries(TOP.map(t=>[t.st,t.id]));
+const wsReady=t=>(wsT(t).step||0)>=4;
+const STEPS=['🔎 Detektiv','📖 Bibi zeigt','🗣️ Erklär es','🤝 Zusammen','⭐ Allein'];
+/* ---------- Bibis Schule: screens ---------- */
+function screen(title,back){CLEAN&&CLEAN();CLEAN=null;show('sach');BACK=back;$('#stitle').textContent=title;$('#sdots').innerHTML='';window.scrollTo(0,0)}
+function stepDots(cur,done){$('#sdots').innerHTML=STEPS.map((_,i)=>`<i class="${i<done?'ok':i===cur?'cur':''}"></i>`).join('')}
+function schuleHome(){
+ screen('Bibis Schule',()=>show('home'));SR=null;
+ const sH=n=>[0,1,2].map(i=>`<svg class="${i<n?'on':''}"><use href="#star"/></svg>`).join('');
+ $('#sbody').innerHTML=`<div class="topic"><div class="th"><span style="font-size:52px">🏫</span><div style="flex:1"><h3>Bibis Schule</h3><p>Erst lernen, dann üben, dann testen. Jede Regel in fünf Schritten.</p></div></div>
+  <div class="steprow">${STEPS.map(s=>`<span>${s}</span>`).join('<i>→</i>')}</div>
+  <div class="parts">${TOP.map(t=>{const w=wsT(t.id),k=Math.min(5,w.step||0);return `<button class="part" data-t="${t.id}" style="--c:${t.col}"><span class="ic">${t.ic.length>2?'<span style="font-size:15px">'+t.ic+'</span>':t.ic}</span><span style="flex:1"><b>${t.n}</b><span style="font-size:14px;color:var(--mute)">${t.s}</span><span class="mini">${STEPS.map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span></span><span class="stars">${sH(w.st||0)}</span></button>`}).join('')}
+  <button class="part" data-x="echo" style="--c:#ff4f79"><span class="ic">🦜</span><span style="flex:1"><b>Echo-Lesen</b><span style="font-size:14px;color:var(--mute)">Hören, nachlesen, zusammen, allein</span></span></button>
+  <button class="part" data-x="story" style="--c:#13b38a"><span class="ic">📚</span><span style="flex:1"><b>Geschichten-Werkstatt</b><span style="font-size:14px;color:var(--mute)">Bilder ansehen, Geschichte schreiben</span></span></button></div></div>`;
+ $('#sbody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>topicHome(b.dataset.t));
+ $('#sbody').querySelector('[data-x=echo]').onclick=()=>echoStart(0);$('#sbody').querySelector('[data-x=story]').onclick=storyStart;
+}
+function topicHome(id){
+ const T=TID[id],w=wsT(id);screen(T.n,schuleHome);stepDots(-1,w.step||0);
+ $('#sbody').innerHTML=`<div class="card"><div class="lh" style="display:flex;align-items:center;gap:12px;justify-content:center"><span class="ic" style="width:64px;height:64px;border-radius:50%;background:${T.col};color:#fff;display:grid;place-items:center;font:700 28px Fredoka">${T.ic}</span><h3 style="font:600 30px Fredoka,sans-serif;margin:0">${esc(T.n)}</h3></div>
+  <div class="path">${STEPS.map((s,i)=>{const st=i<(w.step||0)?'done':i===(w.step||0)?'now':i>(w.step||0)?'lock':'';return `<button class="pstep ${st}" data-s="${i}"${i>(w.step||0)?' disabled':''}><span>${i<(w.step||0)?'✓':i>(w.step||0)?'🔒':i+1}</span>${s}</button>`}).join('')}</div>
+  <p class="prompt">${(w.step||0)>=5?'Alles geschafft! Du kannst den Test so oft du willst wiederholen.':(w.step||0)>=4?'Die Station auf der Karte ist jetzt offen! Und hier wartet der Test.':'Mach die Schritte der Reihe nach. Der nächste Schritt öffnet sich, wenn du fertig bist.'}</p></div>`;
+ $('#sbody').querySelectorAll('.pstep:not([disabled])').forEach(b=>b.onclick=()=>runStep(id,+b.dataset.s));
+ say(T.n);
+}
+function stepDone(id,i){const w=wsT(id);if((w.step||0)<=i){w.step=i+1;gain(2,2);if(i===3)toast('Die Station ist jetzt offen! 🎉')}save();head()}
+function runStep(id,i){const T=TID[id];[detective,showCards,explainBack,together,alone][i](T,i)}
+function detective(T,si,k=0){
+ const D=T.det[k];screen(T.n+': Detektiv',()=>topicHome(T.id));stepDots(0,wsT(T.id).step);
+ $('#sbody').innerHTML=`<div class="card"><p class="prompt">🔎 Detektiv-Fall ${k+1} von ${T.det.length}</p>
+  <div class="clues">${D.w.map(w=>`<span>${esc(w)}</span>`).join('')}</div><div class="row">${spkB(D.w.join('. '))}</div>
+  <p class="prompt" style="color:var(--ink);font-size:20px">${esc(D.q)}</p><div class="opts long">${shuf(D.o.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ say(D.q);
+ $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(i!==D.a){b.classList.add('bad');b.disabled=true;say('Hmm, schau die Wörter noch einmal genau an!');return}
+  b.classList.add('ok');$('#sbody').querySelectorAll('.opt').forEach(x=>x.disabled=true);say(D.r);
+  $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>Fall gelöst!</b><p>${esc(D.r)}</p></div><button class="btn" id="snx">Weiter →</button></div>`;
+  $('#snx').onclick=()=>{if(k<T.det.length-1)detective(T,si,k+1);else{stepDone(T.id,0);showCards(T,1)}}});
+}
+function showCards(T,si,k=0){
+ const C=T.cards[k];screen(T.n+': Bibi zeigt',()=>topicHome(T.id));stepDots(1,wsT(T.id).step);
+ $('#sbody').innerHTML=`<div class="card lesson"><div class="lh"><span class="em">${T.ic.length<3?T.ic:'📖'}</span><h3 style="flex:1">${esc(C.t)}</h3>${spkB(C.x)}</div><p>${esc(C.x)}</p>${C.vis||''}${C.ex?`<div class="chips">${C.ex.map(x=>`<span data-say="${esc(x)}">${esc(x)}</span>`).join('')}</div>`:''}
+  <div class="lnav"><button class="btn w" id="lp"${k?'':' disabled'}>← Zurück</button><i>${k+1} / ${T.cards.length}</i><button class="btn" id="ln">${k<T.cards.length-1?'Weiter →':'Verstanden ✓'}</button></div></div>`;
+ say(C.t+'. '+C.x);
+ $('#lp').onclick=()=>showCards(T,si,k-1);$('#ln').onclick=()=>{if(k<T.cards.length-1)showCards(T,si,k+1);else{stepDone(T.id,1);explainBack(T,2)}};
+}
+let REC=null;
+async function recToggle(btn,play){
+ if(REC&&REC.state==='recording'){REC.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];REC=new MediaRecorder(st);
+  REC.ondataavailable=e=>ch.push(e.data);REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(ch,{type:REC.mimeType||'audio/webm'}));play.hidden=false;play.onclick=()=>new Audio(url).play();btn.innerHTML='🎙️ Nochmal aufnehmen';btn.classList.remove('p');toast('Super erklärt! Hör dich an.')};
+  REC.start();btn.innerHTML='⏹️ Fertig';btn.classList.add('p');setTimeout(()=>{if(REC&&REC.state==='recording')REC.stop()},45000)}
+ catch(e){toast('Das Mikrofon geht hier nicht. Erklär es Bibi einfach laut!');btn.disabled=true}
+}
+function explainBack(T,si){
+ const R=T.rule;screen(T.n+': Erklär es Bibi',()=>topicHome(T.id));stepDots(2,wsT(T.id).step);
+ const canRec=!!(navigator.mediaDevices&&window.MediaRecorder);
+ $('#sbody').innerHTML=`<div class="card"><div class="row">${bibi(S.eq).replace('<svg','<svg style="width:110px;height:100px"')}<div class="bub" style="font-size:18px;max-width:420px">Oh nein! Ich habe die Regel schon wieder vergessen. Kannst du sie mir erklären?</div></div>
+  ${canRec?`<p class="prompt">1. Drück auf den Knopf und erklär Bibi die Regel mit deinen eigenen Worten.</p><div class="row"><button class="btn s" id="rec">🎙️ Aufnehmen</button><button class="btn w" id="play" hidden>▶️ Anhören</button></div>`:`<p class="prompt">1. Erklär Bibi die Regel laut mit deinen eigenen Worten.</p>`}
+  <p class="prompt" style="margin-top:14px">2. ${esc(R.q)}</p><div class="opts long">${shuf(R.o.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ say('Oh nein! Ich habe die Regel vergessen. Kannst du sie mir erklären?');
+ if(canRec)$('#rec').onclick=()=>recToggle($('#rec'),$('#play'));
+ $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(i!==R.a){b.classList.add('bad');b.disabled=true;say('Hmm, ich glaube, das stimmt nicht.');return}
+  b.classList.add('ok');$('#sbody').querySelectorAll('.opt').forEach(x=>x.disabled=true);say('Danke! Jetzt weiß ich es wieder!');
+  $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>Danke, Lehrerin ${esc(S.name||'')}!</b><p>Jetzt weiß ich es wieder. Jetzt üben wir zusammen.</p></div><button class="btn" id="snx">Weiter →</button></div>`;
+  $('#snx').onclick=()=>{if(REC&&REC.state==='recording')REC.stop();stepDone(T.id,2);together(T,3)}});
+}
+function together(T,si){
+ screen(T.n+': Zusammen',()=>topicHome(T.id));
+ SR={id:'t:'+T.id,cat:T.st,qs:T.gen(4,true),i:0,res:[],earn:0,guided:1,end:()=>{stepDone(T.id,3);
+  $('#sbody').innerHTML=`<div class="card">${bibi(S.eq,'').replace('<svg','<svg style="width:130px;height:118px"')}<div class="big m">Gut geübt!</div><p class="prompt">Die Station <b>${esc(SID[T.st].name)}</b> auf der Karte ist jetzt offen. Jetzt kommt der Test, ganz allein.</p><div class="row"><button class="btn" id="sag">Zum Test ⭐</button><button class="btn w" id="sbk">Später</button></div></div>`;
+  $('#sag').onclick=()=>alone(T,4);$('#sbk').onclick=()=>topicHome(T.id);confetti();say('Gut geübt! Die Station ist jetzt offen.')}};
+ sq();stepDots(3,wsT(T.id).step);
+}
+function alone(T,si){
+ screen(T.n+': Test',()=>topicHome(T.id));
+ SR={id:'a:'+T.id,cat:T.st,qs:T.gen(10,false),i:0,res:[],earn:0,end:(r,n)=>{const st=r/n>=.9?3:r/n>=.7?2:r/n>=.4?1:0,w=wsT(T.id);w.st=Math.max(w.st||0,st);if(st>=2)stepDone(T.id,4);save();head();
+  $('#sbody').innerHTML=`<div class="card">${bibi(S.eq,'').replace('<svg','<svg style="width:130px;height:118px"')}<div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div><div class="big m">${r} von ${n} richtig</div>
+   <p class="prompt">${st===3?'Perfekt! Diese Regel kannst du!':st===2?'Sehr gut! Noch einmal, dann sitzt es.':'Schau dir die Regel noch einmal mit Bibi an, dann probier es wieder.'}</p>
+   <div class="row"><button class="btn" id="sag">Nochmal</button>${st<2?'<button class="btn p" id="sre">Regel ansehen</button>':`<button class="btn s" id="sgo">Zur Station</button>`}<button class="btn w" id="sbk">Zurück</button></div></div>`;
+  $('#sag').onclick=()=>alone(T,4);$('#sbk').onclick=()=>topicHome(T.id);const re=$('#sre');if(re)re.onclick=()=>showCards(T,1);const go=$('#sgo');if(go)go.onclick=()=>startRound(T.st);
+  if(st>=2)confetti();say(r+' von '+n+' richtig!')}};
+ sq();
+}
+function openGate(sid){const t=GATE[sid],T=TID[t];
+ ov(`<div style="text-align:center">${bibi(S.eq).replace('<svg','<svg style="width:120px;height:110px"')}<h2>Zuerst lernen wir die Regel!</h2><p>Bevor die Station <b>${esc(SID[sid].name)}</b> aufgeht, zeigt dir Bibi die Regeln. Das dauert nur ein paar Minuten.</p><div class="row"><button class="btn" id="gok">Los geht's!</button><button class="btn w" id="gno">Später</button></div></div>`);
+ say('Zuerst lernen wir die Regel!');$('#gok').onclick=()=>{ov('');topicHome(t)};$('#gno').onclick=()=>ov('')}
+/* echo reading */
+const ECHO=[['Die Sonne scheint.','Bibi trinkt Saft.','Der Hund bellt laut.','Wir trennen den Müll.','Lidia liest ein Buch.'],
+ ['Die Bananenschale kommt in die Biotonne.','Im Winter schneit es oft in Wien.','Bibi hat heute eine neue Krone.','Meine Freundin wohnt neben der Schule.','Am Mistplatz gibt es viele große Container.'],
+ ['Gestern ist Bibi mit dem Fahrrad in den Park gefahren.','Leere Batterien sind gefährlich und gehören zum Sondermüll.','Nach der Schule spielen die Kinder gerne Fußball im Hof.','Die kleine Katze versteckt sich hinter dem großen Sessel.','Wenn wir Müll trennen, kann man daraus neue Sachen machen.']];
+const ESTEP=[['👂','Hör zu','Bibi liest vor. Hör gut zu und lies leise mit den Augen mit.'],['🦜','Lies nach','Jetzt du! Lies den Satz laut, genau wie Bibi.'],['🤝','Zusammen','Lies zusammen mit Bibi. Bleib bei dem gelben Wort.'],['⭐','Allein','Jetzt allein! Lies den Satz schön und flüssig.']];
+let ET=null;
+function echoStart(n){
+ const lv=Math.min(2,WL()-1),set=ECHO[lv],s=set[n%set.length];
+ screen('Echo-Lesen',schuleHome);$('#sdots').innerHTML=set.map((_,i)=>`<i class="${i<n?'ok':i===n?'cur':''}"></i>`).join('');
+ echoStep(s,n,0,set.length);
+}
+function echoStep(s,n,k,tot){
+ clearInterval(ET);const W=s.split(' '),[ic,t,x]=ESTEP[k],canRec=!!(navigator.mediaDevices&&window.MediaRecorder);
+ $('#sbody').innerHTML=`<div class="card"><div class="esteps">${ESTEP.map((e,i)=>`<span class="${i<k?'ok':i===k?'on':''}">${e[0]} ${e[1]}</span>`).join('')}</div>
+  <p class="prompt">${esc(x)}</p><div class="rd" id="ers">${W.map((w,i)=>`<span data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
+  <div class="row" id="ebt"></div><div id="sfb"></div></div>`;
+ const sp=[...$('#ers').children],hl=(ms)=>{let i=0;sp.forEach(e=>e.classList.remove('hit'));clearInterval(ET);ET=setInterval(()=>{if(i>0)sp[i-1].classList.remove('hit');if(i>=sp.length){clearInterval(ET);return}sp[i].classList.add('hit');i++},ms)};
+ const nx=`<button class="btn" id="enx">${k<3?'Weiter →':n<tot-1?'Nächster Satz →':'Fertig ✓'}</button>`,eb=$('#ebt');
+ const next=()=>{clearInterval(ET);if(k<3)echoStep(s,n,k+1,tot);else{gain(2,2);S.days[today()]=(S.days[today()]||0)+1;save();head();if(n<tot-1)echoStart(n+1);else{confetti();say('Super gelesen!');schuleHome();toast('Echo-Lesen geschafft! +'+tot*2+' Glitzersteine')}}};
+ if(k===0){eb.innerHTML=`<button class="btn s" id="ehr">🔊 Nochmal hören</button>`+nx;const go=()=>{say(s,.8);hl(Math.max(380,s.length*55/W.length))};$('#ehr').onclick=go;go()}
+ else if(k===1){eb.innerHTML=(canRec?`<button class="btn s" id="rec">🎙️ Aufnehmen</button><button class="btn w" id="play" hidden>▶️ Hör dich an</button>`:'')+nx;if(canRec)$('#rec').onclick=()=>recToggle($('#rec'),$('#play'))}
+ else if(k===2){eb.innerHTML=`<button class="btn s" id="ego">▶️ Start</button>`+nx;$('#ego').onclick=()=>{say(s,.75);hl(Math.max(450,s.length*65/W.length))}}
+ else{let t0=0;eb.innerHTML=`<button class="btn s" id="ego">▶️ Start</button>`;$('#ego').onclick=()=>{if(!t0){t0=Date.now();$('#ego').textContent='⏹️ Fertig gelesen';return}const sec=(Date.now()-t0)/1000,wpm=Math.round(W.length/sec*60);
+  $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>${wpm} Wörter pro Minute</b><p>Wie war es? Tipp auf einen Stern.</p><div class="row" style="justify-content:flex-start">${['😕','🙂','🤩'].map(e=>`<button class="btn w ers">${e}</button>`).join('')}</div></div>${nx}</div>`;
+  $('#sfb').querySelectorAll('.ers').forEach(b=>b.onclick=()=>{b.classList.add('s');toast('Danke!')});$('#enx').onclick=next;$('#ego').disabled=true}}
+ const e=$('#enx');if(e)e.onclick=next;
+ if(k===1)say('Jetzt du! Lies laut.');if(k===3)say('Jetzt allein!');
+}
+/* story builder */
+const STORIES=[{t:'Der Ball im Park',p:[['🐶🎾','der Hund · der Ball · spielen'],['🌳🐶💨','der Park · laufen · schnell'],['🏠🐶😴','das Haus · müde · schlafen']]},
+ {t:'Der Müll-Tag',p:[['🗑️😮','der Müll · voll · die Mülltonne'],['👧🍌🟤','die Bananenschale · die Biotonne · trennen'],['🚛😊','die Müllabfuhr · abholen · froh']]},
+ {t:'Bibis Kuchen',p:[['🐼🥚🥛','Bibi · backen · das Ei · die Milch'],['🔥⏰','der Ofen · warten · heiß'],['🎂🎉','der Kuchen · essen · lecker']]},
+ {t:'Der Regentag',p:[['🌧️👧','der Regen · nass · die Schule'],['☂️🌈','der Schirm · der Regenbogen · sehen'],['🏠☕📖','zu Hause · der Tee · lesen']]},
+ {t:'Der Ausflug',p:[['🚌👧👦','der Bus · die Klasse · fahren'],['🦁🦒','der Zoo · der Löwe · die Giraffe'],['📸😄','das Foto · lachen · der Tag']]}];
+const STARTS=['Zuerst','Dann','Zum Schluss'];
+function storyStart(){
+ screen('Geschichten-Werkstatt',schuleHome);
+ $('#sbody').innerHTML=`<div class="card"><p class="prompt">Such dir eine Bildergeschichte aus!</p><div class="parts">${STORIES.map((s,i)=>`<button class="part" data-i="${i}" style="--c:#13b38a"><span class="ic" style="width:auto;padding:0 8px;border-radius:14px;font-size:20px">${s.p.map(p=>p[0].slice(0,2)).join('')}</span><span style="flex:1"><b>${esc(s.t)}</b></span></button>`).join('')}</div>
+  ${(S.stories||[]).length?`<p class="prompt" style="margin-top:16px">Deine Geschichten: ${(S.stories||[]).length}</p>`:''}</div>`;
+ $('#sbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>storyWrite(+b.dataset.i,0,[]));
+ say('Such dir eine Bildergeschichte aus!');
+}
+function sChecks(t,helpers){const w=t.trim().split(/\s+/).filter(Boolean),c=[];
+ c.push([/^[A-ZÄÖÜ]/.test(t.trim()),'Groß am Anfang']);c.push([/[.!?]$/.test(t.trim()),'Satzzeichen am Ende']);c.push([w.length>=4,'Mindestens 4 Wörter']);
+ const nouns=helpers.split(' · ').filter(h=>/^(der|die|das) /.test(h)).map(h=>h.split(' ')[1]);const low=nouns.filter(nn=>w.some(x=>x.replace(/[.!?,]/g,'')===nn.toLowerCase()));
+ c.push([!low.length,low.length?'Nomen groß: '+low.join(', '):'Nomen groß']);return c}
+function storyWrite(si,k,lines){
+ const St=STORIES[si],P=St.p[k];screen('Geschichten-Werkstatt',storyStart);$('#sdots').innerHTML=St.p.map((_,i)=>`<i class="${i<k?'ok':i===k?'cur':''}"></i>`).join('');
+ $('#sbody').innerHTML=`<div class="card"><h3 style="font:600 26px Fredoka,sans-serif;margin:0 0 4px">${esc(St.t)}</h3><div class="panels">${St.p.map((p,i)=>`<div class="pnl ${i===k?'on':''}${i<k?' ok':''}"><span>${p[0]}</span><small>${i+1}</small></div>`).join('')}</div>
+  ${lines.length?`<div class="text" style="margin-top:12px">${lines.map(esc).join(' ')}</div>`:''}
+  <p class="prompt">Bild ${k+1}: Schreib einen Satz. Beginne mit <b>${STARTS[k]}</b>.</p><div class="chips" style="justify-content:center">${P[1].split(' · ').map(h=>`<span data-say="${esc(h)}">${esc(h)}</span>`).join('')}</div>
+  <textarea class="wrt" id="stx" rows="2" style="font-size:24px;max-width:640px;text-align:left" spellcheck="false" autocapitalize="off">${STARTS[k]} </textarea>
+  <div class="kbd">${['ä','ö','ü','ß','Ä','Ö','Ü'].map(x=>`<button data-k="${x}">${x}</button>`).join('')}</div>
+  <div id="schk" class="checks"></div><div class="row"><button class="btn" id="sok">Prüfen</button></div><div id="sfb"></div></div>`;
+ const tx=$('#stx');tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length);
+ $('#sbody').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=tx.selectionStart;tx.value=tx.value.slice(0,p)+b.dataset.k+tx.value.slice(tx.selectionEnd);tx.focus();tx.setSelectionRange(p+1,p+1)});
+ say('Bild '+(k+1)+'. Schreib einen Satz. Beginne mit '+STARTS[k]);
+ $('#sok').onclick=()=>{const t=tx.value.trim().replace(/\s+/g,' '),c=sChecks(t,P[1]),ok=c.every(x=>x[0]);
+  $('#schk').innerHTML=c.map(([g,l])=>`<span class="${g?'ok':'bad'}">${g?'✓':'✗'} ${esc(l)}</span>`).join('');
+  if(!ok){say('Fast! Schau auf die roten Punkte.');return}
+  gain(2,2);save();head();const L=lines.concat(t);
+  if(k<St.p.length-1){say('Super Satz!');storyWrite(si,k+1,L);return}
+  const sts=S.stories||(S.stories=[]);sts.push({d:today(),t:St.t,x:L.join(' ')});while(sts.length>20)sts.shift();gain(5,5);save();head();confetti();
+  $('#sbody').innerHTML=`<div class="card"><h3 style="font:600 28px Fredoka,sans-serif;margin:0">${esc(St.t)}</h3><p class="prompt">von ${esc(S.name||'dir')}</p><div class="text" style="font-size:22px">${L.map(esc).join(' ')}</div><div class="row">${spkB(L.join(' '))}<button class="btn" id="snew">Neue Geschichte</button><button class="btn w" id="sbk">Zurück</button></div></div>`;
+  $('#snew').onclick=storyStart;$('#sbk').onclick=schuleHome;say('Bravo! Hör mal, Bibi liest deine Geschichte vor. '+L.join(' '))};
+}
+/* ---------- Spielhalle ---------- */
+const FD=['Bibi {get|geht} in die Schule.','Die {sone|Sonne} scheint hell.','Ich {spile|spiele} gern Fußball.','Der {hund|Hund} bellt laut.','Wir {trenen|trennen} den Müll.','Die Bananenschale kommt in den {Restmüll|Biomüll}.','Medikamente bringt man in die {Apoteke|Apotheke}.','Im Sommer ist es sehr {heis|heiß}.','Meine {Muter|Mutter} kocht Suppe.','Die {Kaze|Katze} schläft auf dem Sofa.','Ich trinke ein Glas {Waser|Wasser}.','Gestern {gehe|ging} ich in den Park.','Gestern habe ich ein Buch {gelest|gelesen}.','{Der|Das} Mädchen lacht laut.','{Der|Die} Zeitung liegt auf dem Tisch.','Wir sind nach Graz {gefart|gefahren}.','Die {Bine|Biene} sammelt Honig.','Im Winter trage ich eine {Müze|Mütze}.','Die Kinder spielen im {schnee|Schnee}.','Hast du meinen {Brif|Brief} gelesen?','Das {Tir|Tier} lebt im Wald.','Ich habe zwei {Baume|Bäume} im Garten.','Wo {wont|wohnt} deine Oma?','Leere Batterien sind {Restmüll|Sondermüll}.','Ein Gurkenglas kommt in den {Papiercontainer|Glascontainer}.','Der {Zuker|Zucker} ist im Schrank.','Lidia {lisst|liest} ein spannendes Buch.','Alte Schuhe kommen in den {Sondermüll|Restmüll}.','{die|Die} Mülltonne ist voll.'];
+const fdParse=s=>{const m=s.match(/\{([^|]*)\|([^}]*)\}/),pre=s.slice(0,m.index),post=s.slice(m.index+m[0].length);return{wrong:pre+m[1]+post,right:pre+m[2]+post,w:m[1],r:m[2],pre,post}};
+function arcadeHome(){
+ screen('Spielhalle',()=>show('home'));SR=null;const A=S.arc||{};
+ const G=[['fehler','🕵️','Fehler-Detektiv','Bibi hat Fehler gemacht. Findest du sie?','#c93a8a',A.fd?A.fd+' Fehler gefunden':''],['kpop','🎤','K-Pop Bühne','Diktat im Rhythmus. Wie hoch wird deine Combo?','#ff3ea5',A.kp?'Rekord: '+A.kp+' Punkte':''],['escape','🚪','Escape-Raum','Fünf Türen, fünf Rätsel. Kommst du raus?','#8a5cd6',A.es?A.es+'× entkommen':''],['labor','🧪','Bibis Labor','Lies genau und mach das Experiment!','#0096b8',A.lb?A.lb+' Experimente':'']];
+ $('#sbody').innerHTML=`<div class="topic"><div class="th"><span style="font-size:52px">🎮</span><div style="flex:1"><h3>Spielhalle</h3><p>Spielen und dabei Deutsch üben.</p></div></div><div class="parts">${G.map(([id,ic,n,s,c,x])=>`<button class="part" data-g="${id}" style="--c:${c}"><span class="ic">${ic}</span><span style="flex:1"><b>${n}</b><span style="font-size:14px;color:var(--mute)">${s}</span>${x?`<span style="font-size:13px;font-weight:800;color:${c}">${x}</span>`:''}</span></button>`).join('')}</div></div>`;
+ $('#sbody').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({fehler:()=>fdStart(),kpop:kpStart,escape:esStart,labor:lbHome})[b.dataset.g]());
+}
+const arc=(k,n)=>{S.arc=S.arc||{};S.arc[k]=(S.arc[k]||0)+n;save()};
+/* Fehler-Detektiv */
+function fdStart(list,i=0,ok=0){
+ list=list||shuf(FD).slice(0,8);const F=fdParse(list[i]);screen('Fehler-Detektiv',arcadeHome);
+ $('#sdots').innerHTML=list.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('');
+ const toks=F.wrong.split(' '),wi=F.pre.split(' ').length-1;
+ $('#sbody').innerHTML=`<div class="card"><div class="heft"><div class="row" style="justify-content:flex-start;gap:8px">${bibi(S.eq).replace('<svg','<svg style="width:60px;height:56px"')}<span class="prompt" style="text-align:left">Bibis Heft. Hier ist <b>ein</b> Fehler versteckt. Tipp auf das falsche Wort!</span></div>
+  <div class="words hw">${toks.map((t,j)=>`<button class="wd" data-j="${j}">${esc(t)}</button>`).join('')}</div></div><div id="sfb"></div></div>`;
+ let tries=0;
+ $('#sbody').querySelectorAll('.wd').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+  if(j!==wi){tries++;b.classList.add('miss');say('Das Wort stimmt. Such weiter!');if(tries>=2){$('#sbody').querySelectorAll('.wd')[wi].classList.add('on');toast('Tipp: das blaue Wort!')}return}
+  b.classList.add('on');$('#sbody').querySelectorAll('.wd').forEach(x=>x.disabled=true);
+  const target=toks[wi].replace(F.w,F.r);
+  $('#sfb').innerHTML=`<div class="card" style="box-shadow:none;background:#f3eee2;margin-top:10px"><p class="prompt">Gefunden! Wie schreibt man es richtig?</p><input class="wrt" id="fin" value="" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="kbd">${['ä','ö','ü','ß','Ä','Ö','Ü'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="row"><button class="btn" id="fok">Verbessern</button></div><div id="ffb"></div></div>`;
+  const inp=$('#fin');inp.focus();$('#sfb').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const p=inp.selectionStart;inp.value=inp.value.slice(0,p)+x.dataset.k+inp.value.slice(inp.selectionEnd);inp.focus();inp.setSelectionRange(p+1,p+1)});
+  let wrongs=0;const chk=()=>{const v=inp.value.trim();if(!v)return;const good=v===target||v===F.r;
+   if(!good){wrongs++;inp.value='';say(wrongs>=2?'Richtig ist: '+F.r:'Noch nicht. Versuch es nochmal!');$('#ffb').innerHTML=wrongs>=2?`<p class="prompt">Richtig ist: <b style="font-size:26px">${esc(F.r)}</b>. Schreib es ab!</p>`:'';return}
+   const pts=tries===0&&wrongs===0;if(pts){gain(2,2);ok++}else gain(1,1);arc('fd',1);S.days[today()]=(S.days[today()]||0)+1;save();head();say('Super! '+F.right);
+   $('#ffb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>${pts?'Perfekt!':'Verbessert!'}</b><p>${esc(F.right)}</p></div><button class="btn" id="snx">${i<list.length-1?'Weiter →':'Fertig'}</button></div>`;
+   $('#snx').onclick=()=>{if(i<list.length-1)fdStart(list,i+1,ok);else{confetti();toast(ok+' von '+list.length+' auf Anhieb!');arcadeHome()}};$('#fok').disabled=true;inp.disabled=true};
+  $('#fok').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()};say('Gefunden! Wie schreibt man es richtig?')});
+ say('Bibis Heft. Finde den Fehler!');
+}
+/* K-pop stage */
+let AC=null,BEAT=null;
+function beatOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();let n=0;clearInterval(BEAT);BEAT=setInterval(()=>{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+  if(n%2===0){o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.18)}else{o.type='square';o.frequency.setValueAtTime(900+(n%4)*60,t);g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.05)}
+  o.start(t);o.stop(t+.2);n++},300)}catch(e){}}
+function beatOff(){clearInterval(BEAT);BEAT=null}
+function cheer(){try{const t=AC.currentTime;[523,659,784].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.connect(g);g.connect(AC.destination);o.frequency.value=f;g.gain.setValueAtTime(.08,t+i*.08);g.gain.exponentialRampToValueAtTime(.001,t+i*.08+.3);o.start(t+i*.08);o.stop(t+i*.08+.35)})}catch(e){}}
+function kpWords(lv){const m=SS().miss,weak=SW.filter(x=>(m['w:'+x[0]]||0)>0).map(x=>x[0]);
+ if(lv===1)return shuf(weak.concat(shuf(SB2.map(x=>x[0])).slice(0,10),shuf(SW.map(x=>x[0])).slice(0,6))).slice(0,8);
+ if(lv===2)return shuf(SW.concat(AB.map(x=>[x[0],x[1]]))).slice(0,8).map(x=>x[1]+' '+x[0]);
+ return shuf(ECHO[0].concat(FD.map(s=>fdParse(s).right).filter(s=>s.split(' ').length<=5))).slice(0,6)}
+function kpStart(lv){
+ lv=lv||Math.min(3,(S.arc&&S.arc.kplv)||1);const words=kpWords(lv),T=[0,14,18,30][lv];let i=0,combo=0,score=0,hits=0,tl=0,tick=null,again=[];
+ screen('K-Pop Bühne',()=>{beatOff();clearInterval(tick);arcadeHome()});CLEAN=()=>{beatOff();clearInterval(tick)};
+ $('#sbody').innerHTML=`<div class="stage-k"><div class="lights">${Array.from({length:6},(_,j)=>`<i style="--d:${j*.3}s;--x:${8+j*17}%"></i>`).join('')}</div>
+  <div class="khud"><span>Level ${lv}</span><span id="ksc">0 Punkte</span><span id="kco">Combo ×0</span></div>
+  <div class="kbibi">${bibi(S.eq).replace('<svg','<svg style="width:120px;height:110px"')}<span class="kmic">🎤</span></div>
+  <div class="krowd">${'🙋‍♀️🧑‍🎤👧🙌👦💃🧒🙋‍♂️👩‍🎤🕺'.match(/\p{Extended_Pictographic}(\u200d\p{Extended_Pictographic}|\ufe0f|[\u2640\u2642]\ufe0f?)*/gu).map((e,j)=>`<span style="--d:${(j%4)*.15}s">${e}</span>`).join('')}</div></div>
+  <div class="card" id="kcard"></div>`;
+ const card=$('#kcard');
+ const play=()=>{if(i>=words.length)return end();const w=words[i];tl=T;
+  card.innerHTML=`<p class="prompt">Lied ${i+1} von ${words.length}: Hör zu und schreib, was Bibi singt!</p><div class="ktime"><i id="kt"></i></div>
+   <div class="row"><button class="btn s" id="khr">🔊 Nochmal</button></div><input class="wrt" id="kin" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="kbd">${['ä','ö','ü','ß','Ä','Ö','Ü'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="row"><button class="btn p" id="kok">Abschicken</button></div><div id="sfb"></div>`;
+  const inp=$('#kin');inp.focus();card.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const p=inp.selectionStart;inp.value=inp.value.slice(0,p)+x.dataset.k+inp.value.slice(inp.selectionEnd);inp.focus();inp.setSelectionRange(p+1,p+1)});
+  $('#khr').onclick=()=>say(w,.8);say(w,.8);
+  clearInterval(tick);tick=setInterval(()=>{tl-=.1;const b=$('#kt');if(b)b.style.width=Math.max(0,tl/T*100)+'%';if(tl<=0){clearInterval(tick);judge(inp.value)}},100);
