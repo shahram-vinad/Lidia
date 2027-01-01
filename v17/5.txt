@@ -1,0 +1,382 @@
+  const judge=v=>{clearInterval(tick);const norm=x=>x.trim().replace(/\s+/g,' ').replace(/[.!?]$/,''),good=norm(v)===norm(w);
+   if(good){combo++;hits++;score+=100*combo;gain(1,1);cheer();$('.krowd').classList.add('go');setTimeout(()=>$('.krowd')&&$('.krowd').classList.remove('go'),900);const m=SS().miss;const key='w:'+w;if(m[key])m[key]--}
+   else{combo=0;again.push(w);const m=SS().miss,k2=SW.find(x=>x[0]===w)?'w:'+w:null;if(k2)m[k2]=Math.min(3,(m[k2]||0)+1)}
+   save();head();$('#ksc').textContent=score+' Punkte';$('#kco').textContent='Combo ×'+combo;
+   $('#sfb').innerHTML=`<div class="fb ${good?'ok':'bad'}"><div><b>${good?(combo>=3?'🔥 Combo ×'+combo+'!':'Yeah!'):'Oh!'}</b><p>${good?'':'Richtig ist: <b style="font-size:24px">'+esc(w)+'</b>'+(v?' (du: <s>'+esc(v)+'</s>)':'')}</p></div><button class="btn" id="knx">Weiter →</button></div>`;
+   $('#knx').onclick=()=>{i++;play()};$('#kok').disabled=true;inp.disabled=true;if(good)say(combo>=3?'Combo!':'Yeah!')};
+  $('#kok').onclick=()=>judge(inp.value);inp.onkeydown=e=>{if(e.key==='Enter')judge(inp.value)}};
+ const end=()=>{beatOff();const A=S.arc||(S.arc={}),rec=score>(A.kp||0);if(rec)A.kp=score;const up=hits>=words.length-1&&lv<3;if(up)A.kplv=lv+1;save();confetti();
+  card.innerHTML=`<div style="text-align:center"><div class="big m">${hits} von ${words.length} Treffern</div><p class="prompt">${score} Punkte${rec?' · Neuer Rekord! 🏆':''}${up?' · Level '+(lv+1)+' freigeschaltet!':''}</p>${again.length?`<p class="prompt">Diese Wörter kommen im nächsten Lied wieder: <b>${again.map(esc).join(', ')}</b></p>`:''}<div class="row"><button class="btn p" id="kag">Nächstes Lied</button><button class="btn w" id="kbk">Spielhalle</button></div></div>`;
+  $('#kag').onclick=()=>kpStart();$('#kbk').onclick=()=>{CLEAN&&CLEAN();arcadeHome()};say(rec?'Neuer Rekord!':'Super Show!')};
+ card.innerHTML=`<div style="text-align:center"><p class="prompt">Bibi singt ein Wort. Du schreibst es, bevor die Zeit abläuft! Jeder Treffer macht deine Combo größer.</p><div class="row"><button class="btn p" id="kgo">🎤 Show starten</button></div></div>`;
+ $('#kgo').onclick=()=>{beatOn();play()};
+}
+/* Escape room */
+const ECODES=['SONNE','BLUME','KATZE','APFEL','TONNE','PILOT','REGEN','STERN','BIENE','FISCH'];
+function esStart(){
+ const code=pick1(ECODES),LS2=(()=>{let x;do{x=shuf(code.split(''))}while(x.join('')===code);return x})(),qs=shuf([...gArt(2,true),...gSp(2,true),...gZeit(1,true),...gPl(1,true),...gGk(1,true)]).slice(0,5);let d=0,miss=0;
+ screen('Escape-Raum',arcadeHome);
+ const draw=()=>{$('#sdots').innerHTML=qs.map((_,j)=>`<i class="${j<d?'ok':j===d?'cur':''}"></i>`).join('');
+  if(d>=5)return final();const q=qs[d];
+  $('#sbody').innerHTML=`<div class="room"><div class="doors">${qs.map((_,j)=>`<div class="door ${j<d?'open':j===d?'now':''}"><span>${j<d?LS2[j]:j===d?'🔒':'🚪'}</span></div>`).join('')}</div></div>
+   <div class="card"><p class="prompt">Tür ${d+1}: ${esc(q.prompt)}</p><div class="row"><div class="big${q.big.length>12?' m':''}">${esc(q.big)}</div>${spkB(q.speak)}</div>
+   <div class="opts ${q.oc||''}">${q.opts.map((o,i)=>`<button class="opt ${q.cls?q.cls(o):''}" data-o="${i}">${q.lab?q.lab(o):esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+  say('Tür '+(d+1));let tried=0;
+  $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=q.opts[+b.dataset.o]===q.ans;
+   if(!ok){miss++;tried++;b.classList.add('bad');b.disabled=true;$('#sfb').innerHTML=`<div class="fb bad">${bibi(S.eq)}<div><b>Die Tür bleibt zu!</b><p>${esc(q.hint||'Versuch es nochmal!')}</p></div></div>`;say(q.hint||'Versuch es nochmal');return}
+   b.classList.add('ok');$('#sbody').querySelectorAll('.opt').forEach(x=>x.disabled=true);gain(1,1);save();head();cheer&&AC&&cheer();say('Die Tür geht auf! Der Buchstabe ist '+LS2[d]);
+   $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>Klick! Die Tür ist offen.</b><p>${esc(q.okT)} Dein Code-Buchstabe: <b style="font-size:28px">${LS2[d]}</b></p></div><button class="btn" id="snx">Weiter →</button></div>`;
+   $('#snx').onclick=()=>{d++;draw()}})};
+ const final=()=>{const L=LS2;
+  $('#sbody').innerHTML=`<div class="room"><div class="doors">${L.map(c=>`<div class="door open"><span>${c}</span></div>`).join('')}</div></div><div class="card"><p class="prompt">Letzte Tür! Die Buchstaben sind durcheinander: <b style="font-size:28px;letter-spacing:.2em">${L.join(' ')}</b><br>Welches Nomen ist es? Schreib es richtig (groß!).</p><input class="wrt" id="ein" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button class="btn" id="eok">Öffnen</button></div><div id="sfb"></div></div>`;
+  say('Letzte Tür! Welches Wort ist es?');const inp=$('#ein');inp.focus();
+  const go=()=>{const v=inp.value.trim(),W=code[0]+code.slice(1).toLowerCase();if(v!==W){miss++;$('#sfb').innerHTML=`<div class="fb bad"><div><b>Noch zu!</b><p>${v.toLowerCase()===W.toLowerCase()?'Nomen schreibt man groß!':'Tipp: Es fängt mit '+code[0]+' an.'}</p></div></div>`;return}
+   const st=miss===0?3:miss<=2?2:1;gain(5+st,5);arc('es',1);save();head();confetti();say('Du bist entkommen!');
+   $('#sbody').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:80px">🎉🚪✨</div><div class="big m">Entkommen!</div><div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div><div class="row"><button class="btn" id="sag">Neuer Raum</button><button class="btn w" id="sbk">Spielhalle</button></div></div>`;
+   $('#sag').onclick=esStart;$('#sbk').onclick=arcadeHome};
+  $('#eok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}};
+ draw();
+}
+/* Bibis Labor */
+const LABS=[{n:'Der Vulkan',ic:'🌋',col:'#e8343a',steps:[
+  ['Stell ein leeres Glas auf ein Tablett.',['🥛 Glas auf das Tablett','🥛 Glas auf den Kopf','🍽️ Teller in die Hand'],'#dfe8ee'],
+  ['Gib zwei Löffel Natron in das Glas.',['🥄🥄 zwei Löffel Natron','🥄 einen Löffel Natron','🥄🥄 zwei Löffel Zucker'],'#f4f4f4'],
+  ['Tropf ein bisschen rote Farbe dazu.',['🔴 rote Farbe','🔵 blaue Farbe','🟢 grüne Farbe'],'#ff8a8a'],
+  ['Gib einen Spritzer Spülmittel dazu.',['🧴 Spülmittel','🧂 Salz','🍋 Zitrone'],'#ff7070'],
+  ['Jetzt gieß langsam Essig hinein!',['🍶 Essig','💧 Wasser','🥛 Milch'],'#e8343a']],
+  fx:'boom',fact:'Natron und Essig machen ein Gas. Das Gas drückt den roten Schaum nach oben, wie Lava aus einem Vulkan!',rid:['Ich bin ein Berg. Aus mir kommt heiße Lava. Wer bin ich?','Vulkan','der']},
+ {n:'Farben-Zauber',ic:'🎨',col:'#13994f',steps:[
+  ['Füll drei Gläser mit Wasser.',['🥛🥛🥛 drei Gläser Wasser','🥛🥛 zwei Gläser Wasser','🥛🥛🥛 drei Gläser Milch'],'#dff3ff'],
+  ['Gib gelbe Farbe in das erste Glas.',['🟡 gelb ins erste Glas','🔵 blau ins erste Glas','🟡 gelb ins dritte Glas'],'#ffe46b'],
+  ['Gib blaue Farbe in das zweite Glas.',['🔵 blau ins zweite Glas','🔴 rot ins zweite Glas','🔵 blau ins erste Glas'],'#5aa7ff'],
+  ['Misch im dritten Glas ein bisschen Gelb und ein bisschen Blau. Welche Farbe entsteht?',['🟢 Grün','🟣 Lila','🟠 Orange'],'#2fbf6a']],
+  fx:'mix',fact:'Gelb und Blau ergeben Grün. Rot und Blau ergeben Lila. Rot und Gelb ergeben Orange.',rid:['Ich bin bunt und stehe nach dem Regen am Himmel. Wer bin ich?','Regenbogen','der']},
+ {n:'Schwimmt das Ei?',ic:'🥚',col:'#0096b8',steps:[
+  ['Füll ein großes Glas mit Wasser.',['💧 ein Glas Wasser','🧃 ein Glas Saft','🥛 ein Glas Milch'],'#bfe6ff'],
+  ['Leg vorsichtig ein rohes Ei hinein. Was passiert?',['⬇️ Das Ei sinkt nach unten','⬆️ Das Ei schwimmt oben','💥 Das Ei platzt'],'#bfe6ff'],
+  ['Nimm das Ei heraus und rühr sechs Löffel Salz in das Wasser.',['🧂 sechs Löffel Salz','🍬 sechs Löffel Zucker','🧂 einen Löffel Salz'],'#e6f5ff'],
+  ['Leg das Ei wieder hinein. Was passiert jetzt?',['⬆️ Das Ei schwimmt oben','⬇️ Das Ei sinkt','🐣 Ein Küken schlüpft'],'#e6f5ff']],
+  fx:'egg',fact:'Salzwasser ist schwerer als normales Wasser. Darum trägt es das Ei. Im Meer kann man auch leichter schwimmen!',rid:['Ich bin weiß und salzig. Man streut mich auf das Essen und im Meer gibt es viel von mir. Wer bin ich?','Salz','das']},
+ {n:'Der Magnet',ic:'🧲',col:'#8a5cd6',steps:[
+  ['Leg eine Büroklammer, einen Holzstift und ein Blatt Papier auf den Tisch.',['📎✏️📄 Klammer, Holzstift, Papier','📎📎 zwei Klammern','✏️📄 nur Stift und Papier'],'#eee'],
+  ['Halte den Magneten über die Büroklammer. Was passiert?',['📎 Sie springt zum Magneten','😴 Nichts passiert','🔥 Sie wird heiß'],'#d6c8ff'],
+  ['Halte den Magneten über den Holzstift. Was passiert?',['😴 Nichts passiert','✏️ Er springt zum Magneten','💧 Er wird nass'],'#d6c8ff'],
+  ['Welche Sachen zieht ein Magnet an?',['🔩 Sachen aus Eisen','🪵 Sachen aus Holz','📄 Sachen aus Papier'],'#b49cff']],
+  fx:'mag',fact:'Ein Magnet zieht Sachen aus Eisen an, zum Beispiel Büroklammern und Nägel. Holz, Papier und Plastik zieht er nicht an.',rid:['Ich ziehe Eisen an, aber kein Holz. Wer bin ich?','Magnet','der']}];
+function lbHome(){
+ screen('Bibis Labor',arcadeHome);const done=(S.arc&&S.arc.lbd)||{};
+ $('#sbody').innerHTML=`<div class="card"><p class="prompt">Wähle ein Experiment. Lies jeden Schritt <b>genau</b>, sonst zischt der Zaubertrank!</p><div class="parts">${LABS.map((l,i)=>`<button class="part" data-i="${i}" style="--c:${l.col}"><span class="ic">${l.ic}</span><span style="flex:1"><b>${l.n}</b></span>${done[i]?'<span style="color:var(--ok);font-size:22px">✓</span>':''}</button>`).join('')}</div></div>`;
+ $('#sbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>lbRun(+b.dataset.i,0,0));say('Willkommen in Bibis Labor!');
+}
+const beaker=(col,fx)=>`<svg class="bk ${fx||''}" viewBox="0 0 120 140"><defs><clipPath id="bkc"><path d="M30 20h60v80a30 30 0 0 1-60 0z"/></clipPath></defs><g clip-path="url(#bkc)"><rect class="liq" x="20" y="55" width="80" height="90" fill="${col}"/><circle class="bub" cx="50" cy="110" r="4" fill="#fff" opacity=".7"/><circle class="bub b2" cx="70" cy="118" r="3" fill="#fff" opacity=".7"/>${fx==='egg'||fx==='eggup'?`<ellipse class="egg" cx="60" cy="${fx==='eggup'?62:112}" rx="12" ry="15" fill="#fff6e0" stroke="#c9b48a" stroke-width="2"/>`:''}</g><path d="M30 20h60v80a30 30 0 0 1-60 0z" fill="none" stroke="#1f2e27" stroke-width="4"/><path d="M24 20h72" stroke="#1f2e27" stroke-width="5" stroke-linecap="round"/></svg>`;
+function lbRun(li,k,miss){
+ const L=LABS[li];screen(L.n,lbHome);$('#sdots').innerHTML=L.steps.map((_,j)=>`<i class="${j<k?'ok':j===k?'cur':''}"></i>`).join('')+'<i></i>';
+ if(k>=L.steps.length)return lbEnd(li,miss);
+ const [txt,opts,col]=L.steps[k],prev=k?L.steps[k-1][2]:'#eef6fb',eggfx='';
+ $('#sbody').innerHTML=`<div class="card"><div class="lab"><div id="bkw">${beaker(prev,eggfx)}</div><div style="flex:1;text-align:left"><p class="prompt" style="text-align:left">Schritt ${k+1}: Lies genau!</p><p class="recipe">${esc(txt)}</p><div id="lsp"></div></div></div>
+  <div class="opts long">${shuf(opts.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ let wrong=0;
+ $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.o;
+  if(i!==0){wrong++;miss++;b.classList.add('bad');b.disabled=true;$('#bkw').innerHTML=beaker('#9aa','fizz');say('Pfff! Der Trank zischt. Lies noch einmal genau!');
+   if(wrong>=1)$('#lsp').innerHTML=spkB(txt);return}
+  b.classList.add('ok');$('#sbody').querySelectorAll('.opt').forEach(x=>x.disabled=true);$('#bkw').innerHTML=beaker(col,L.fx==='egg'?(k===1?'egg':k>=3?'eggup':''):'');gain(1,1);save();head();
+  $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>${PRAISE[Math.random()*PRAISE.length|0]}</b><p>Genau gelesen!</p></div><button class="btn" id="snx">Weiter →</button></div>`;$('#snx').onclick=()=>lbRun(li,k+1,miss)});
+}
+function lbEnd(li,miss){
+ const L=LABS[li],[q,ans,art]=L.rid,col=L.steps[L.steps.length-1][2];
+ $('#sbody').innerHTML=`<div class="card"><div class="lab"><div id="bkw">${beaker(col,L.fx==='boom'?'boom':L.fx==='egg'?'eggup':'mix')}</div><div style="flex:1;text-align:left"><p class="prompt" style="text-align:left">🔬 Was ist passiert?</p><p class="recipe" style="font-size:19px">${esc(L.fact)}</p>${spkB(L.fact)}</div></div>
+  <div class="riddle"><b>Rätsel: Wer bin ich?</b><p>${esc(q)}</p><div class="row"><span class="prompt">${art} …</span><input class="wrt" id="rin" style="max-width:300px;margin:6px 0" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="rok">Lösen</button></div><div id="sfb"></div></div></div>`;
+ say(L.fact+' Und jetzt ein Rätsel: '+q);const inp=$('#rin');let w=0;
+ const go=()=>{const v=inp.value.trim().replace(/^(der|die|das)\s+/i,'');if(!v)return;
+  if(v!==ans){w++;$('#sfb').innerHTML=`<div class="fb bad"><div><b>Noch nicht!</b><p>${v.toLowerCase()===ans.toLowerCase()?'Fast! Nomen schreibt man groß.':w>=2?'Es beginnt mit '+ans.slice(0,2)+'…':'Denk noch einmal nach!'}</p></div></div>`;return}
+  const A=S.arc||(S.arc={});A.lb=(A.lb||0)+1;A.lbd=A.lbd||{};A.lbd[li]=1;gain(5,5);save();head();confetti();say('Richtig! '+art+' '+ans+'!');
+  $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>${art} ${esc(ans)}!</b><p>Experiment geschafft${miss?'':' ohne Fehler'}! +5 Glitzersteine</p></div><button class="btn" id="snx">Labor →</button></div>`;$('#snx').onclick=lbHome};
+ $('#rok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function schuleParentH(){
+ const rows=TOP.map(t=>{const w=wsT(t.id),k=Math.min(5,w.step||0);return `<div class="pr"><span>${esc(t.n)}</span><span class="b"><i style="width:${k/5*100}%;background:${t.col}"></i></span><span>${k}/5 steps${w.st?' · '+'★'.repeat(w.st):''}</span></div>`}).join('');
+ const A=S.arc||{},st=(S.stories||[]).slice(-3).reverse();
+ return `<h3>Bibis Schule (lessons before tests)</h3><p style="margin:0 0 6px;font-size:14px;color:var(--mute)">Each rule: detective → Bibi shows → she explains it back → practice with hints → test. A map station opens after the practice step.</p><div style="display:grid;gap:6px">${rows}</div>
+  <div class="kpi"><div><b>${A.fd||0}</b>mistakes fixed</div><div><b>${A.kp||0}</b>K-pop record</div><div><b>${A.es||0}</b>escapes</div><div><b>${A.lb||0}</b>experiments</div><div><b>${(S.stories||[]).length}</b>stories</div></div>
+  ${st.length?`<p style="margin:8px 0 4px;font-weight:800">Her latest stories</p>${st.map(s=>`<div style="font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><b>${esc(s.d)} · ${esc(s.t)}</b><br>${esc(s.x)}</div>`).join('')}`:''}`;
+}
+
+const BIN={
+ gelb:{n:'Leicht- und Metall\u00ADverpackungen',k:'Gelbe Tonne',lid:'#ffd21f'},
+ rot:{n:'Altpapier und Karton',k:'Rote Tonne',lid:'#e8343a'},
+ glas:{n:'Weiß- und Buntglas',k:'Glascontainer',lid:'#f4f4f4',lid2:'#1fa06a'},
+ bio:{n:'Biomüll',k:'Biotonne',lid:'#8b5a2b'},
+ sonder:{n:'Sondermüll',k:'Sondermüll',lid:'#ff8a1c',sym:'⚠'},
+ rest:{n:'Restmüll',k:'Restmüll',lid:'#33363a'},
+ mist:{n:'Mistplatz',k:'Mistplatz',lid:'#7b61c9',sym:'🏭'}};
+function binSvg(b,cls){const B=BIN[b]||b,l2=B.lid2;
+ return `<svg class="${cls||''}" viewBox="0 0 60 64" aria-hidden="true">${l2?`<rect x="5" y="6" width="25" height="10" rx="3" fill="${B.lid}" stroke="#1f2e27" stroke-width="2"/><rect x="30" y="6" width="25" height="10" rx="3" fill="${l2}" stroke="#1f2e27" stroke-width="2"/>`:`<rect x="5" y="6" width="50" height="10" rx="3" fill="${B.lid}" stroke="#1f2e27" stroke-width="2"/>`}<path d="M9 16h42l-4 40H13z" fill="#2f7d5c" stroke="#1f2e27" stroke-width="2"/><rect x="19" y="25" width="22" height="16" rx="3" fill="${B.sym?B.lid:'#fff'}" opacity=".9"/>${B.sym?`<text x="30" y="37.5" font-size="12" text-anchor="middle">${B.sym}</text>`:''}<circle cx="18" cy="58" r="4" fill="#1f2e27"/><circle cx="42" cy="58" r="4" fill="#1f2e27"/></svg>`}
+/* items: [emoji, word, article, bin, why] */
+const MI=[
+['🧴','Plastikflasche','die','gelb','Plastikflaschen sind Leichtverpackungen.'],
+['🥫','Konservendose','die','gelb','Dosen sind Metallverpackungen. Sie kommen in die gelbe Tonne.'],
+['🥤','Getränkedose','die','gelb','Dosen sind Metallverpackungen. Sie kommen in die gelbe Tonne.'],
+['🥣','Joghurtbecher','der','gelb','Ein Joghurtbecher ist eine Leichtverpackung.'],
+['🥛','Milchpackerl','das','gelb','Getränkekartons kommen in die gelbe Tonne.'],
+['🧃','Saftpackerl','das','gelb','Getränkekartons kommen in die gelbe Tonne.'],
+['🛍️','Plastiksack','der','gelb','Ein Plastiksack ist eine Leichtverpackung.'],
+['✂️','Papierschnipsel','die','rot','Papier kommt in die rote Tonne.'],
+['🛍️','Papiersack','der','rot','Papier kommt in die rote Tonne.'],
+['📰','Zeitungen','die','rot','Papier kommt in die rote Tonne.'],
+['📦','Karton','der','rot','Karton kommt in die rote Tonne.'],
+['📕','Telefonbuch','das','rot','Papier kommt in die rote Tonne.'],
+['✉️','Briefkuvert','das','rot','Papier kommt in die rote Tonne.'],
+['🫙','Gurkenglas','das','glas','Glas kommt in den Glascontainer.'],
+['🫙','Marmeladenglas','das','glas','Glas kommt in den Glascontainer.'],
+['🍾','Weinflasche','die','glas','Glas kommt in den Glascontainer.'],
+['🍺','Bierflasche','die','glas','Glas kommt in den Glascontainer.'],
+['🥚','Eierschalen','die','bio','Eierschalen sind Biomüll.'],
+['🍂','Laub','das','bio','Laub ist Biomüll.'],
+['🍐','Obstreste','die','bio','Obstreste sind Biomüll.'],
+['🍌','Bananenschale','die','bio','Die Bananenschale ist Biomüll, nicht Restmüll!'],
+['🍎','Apfelrest','der','bio','Obstreste sind Biomüll.'],
+['🔋','Batterien','die','sonder','Batterien sind gefährlich. Das ist Sondermüll.'],
+['💊','Medikamente','die','sonder','Medikamente sind Sondermüll. Man bringt sie in die Apotheke.'],
+['🛢️','Altöl','das','sonder','Altöl ist gefährlich. Das ist Sondermüll.'],
+['🤧','Taschentücher','die','rest','Benutzte Taschentücher kommen in den Restmüll.'],
+['🐈','Katzenstreu','die','rest','Katzenstreu kommt in den Restmüll.'],
+['👟','Schuhe','die','rest','Alte Schuhe sind Restmüll, nicht Sondermüll!'],
+['🧸','Stofftiere','die','rest','Alte Stofftiere kommen in den Restmüll.'],
+['☕','kaputte Tasse','die','rest','Kaputtes Geschirr ist Restmüll, kein Glas!'],
+['🧺','Waschmaschine','die','mist','Große Sachen bringt man zum Mistplatz.'],
+['🛋️','Sessel','der','mist','Große Sachen sind Sperrmüll. Die bringt man zum Mistplatz.'],
+['🍴','altes Besteck','das','mist','Altes Besteck bringt man zum Mistplatz.']];
+const GL=[['🫙','Gurkenglas','durchsichtig','weiss'],['🫙','Marmeladenglas','durchsichtig','weiss'],['🍾','Weinflasche','grün','bunt'],['🍺','Bierflasche','braun','bunt'],['🍾','Sektflasche','durchsichtig','weiss'],['🟥','rote Glasflasche','rot','bunt'],['🟪','Parfumfläschchen','lila','bunt'],['🧴','Pumpflasche','aus Plastik','kein'],['💧','Nasenspray','aus Plastik','kein'],['☕','kaputte Tasse','aus Porzellan','kein']];
+/* compounds: [piece, Müll first?, article of the compound] */
+const MC2=[['Sack',1,'der'],['Eimer',1,'der'],['Entsorgung',1,'die'],['Wagen',1,'der'],['Berg',1,'der'],['Abfuhr',1,'die'],['Container',1,'der'],['Deponie',1,'die'],['Trennung',1,'die'],['Tonne',1,'die'],['Schlucker',1,'der'],['Verbrennung',1,'die'],['Mann',1,'der'],['Vermeidung',1,'die'],
+ ['Rest',0,'der'],['Bio',0,'der'],['Sonder',0,'der'],['Sperr',0,'der'],['Papier',0,'der'],['Haushalt',0,'der'],['Atom',0,'der'],['Plastik',0,'der']];
+const cWord=c=>c[1]?'Müll'+c[0].toLowerCase():c[0]+(c[0]==='Haushalt'?'s':'')+'müll';
+const cWrong=c=>c[1]?c[0]+'müll':'Müll'+c[0].toLowerCase();
+const PA={Sack:'der',Eimer:'der',Entsorgung:'die',Wagen:'der',Berg:'der',Abfuhr:'die',Container:'der',Deponie:'die',Trennung:'die',Tonne:'die',Schlucker:'der',Verbrennung:'die',Mann:'der',Vermeidung:'die'};
+const AW=[['Recycling','das'],['Biomüll','der'],['Plastik','das'],['Metall','das'],['Abfall','der'],['Tonne','die'],['Kompost','der'],['Sondermüll','der'],['Karton','der'],['Weißglas','das'],['Buntglas','das'],['Restmüll','der'],['Altpapier','das'],['Verpackung','die'],['Altglas','das'],['Müll','der'],['Apotheke','die'],['Mistplatz','der']];
+/* spelling words: [word, article, emoji] — her own misspellings first */
+const SW=[['Apotheke','die','💊'],['Weinflasche','die','🍾'],['Gurkenglas','das','🫙'],['Stofftiere','die','🧸'],['Getränkedose','die','🥤'],['Schrauben','die','🔩'],['Joghurtbecher','der','🥣'],['Marmeladenglas','das','🫙'],['Mülltonne','die','🗑️'],['Mülltrennung','die','♻️'],['Müllabfuhr','die','🚛'],['Mülleimer','der','🗑️'],['Biomüll','der','🍌'],['Restmüll','der','🗑️'],['Sperrmüll','der','🛋️'],['Altpapier','das','📰'],['Verpackung','die','📦'],['Kompost','der','🍂'],['Abfall','der','🗑️'],['Weißglas','das','🫙'],['Buntglas','das','🍾'],['Recycling','das','♻️'],['Zeitungen','die','📰'],['Katzenstreu','die','🐈'],['Taschentücher','die','🤧'],['Eierschalen','die','🥚'],['Medikamente','die','💊'],['Papierschnipsel','die','✂️'],['Konservendose','die','🥫'],['Plastikflasche','die','🧴'],['Batterien','die','🔋'],['Telefonbuch','das','📕'],['Mistplatz','der','🏭'],['Sondermüll','der','⚠️']];
+const SUW=['RECYCLING','BIOMÜLL','PLASTIK','METALL','ABFALL','TONNE','KOMPOST','SONDERMÜLL','KARTON','WEISSGLAS','BUNTGLAS','RESTMÜLL','ALTPAPIER','VERPACKUNG','ALTGLAS','MÜLLTONNE','LAUB','SCHUHE','BATTERIEN','APOTHEKE','MISTPLATZ','GLAS','DOSE'];
+const SUA={RECYCLING:'das Recycling',BIOMÜLL:'der Biomüll',PLASTIK:'das Plastik',METALL:'das Metall',ABFALL:'der Abfall',TONNE:'die Tonne',KOMPOST:'der Kompost',SONDERMÜLL:'der Sondermüll',KARTON:'der Karton',WEISSGLAS:'das Weißglas',BUNTGLAS:'das Buntglas',RESTMÜLL:'der Restmüll',ALTPAPIER:'das Altpapier',VERPACKUNG:'die Verpackung',ALTGLAS:'das Altglas',MÜLLTONNE:'die Mülltonne',LAUB:'das Laub',SCHUHE:'die Schuhe',BATTERIEN:'die Batterien',APOTHEKE:'die Apotheke',MISTPLATZ:'der Mistplatz',GLAS:'das Glas',DOSE:'die Dose'};
+const WEAK0={'c:Trennung':2,'c:Schlucker':2,'c:Sperr':2,'c:Haushalt':2,'c:Vermeidung':2,'m:Bananenschale':2,'m:Schuhe':2,'m:Milchpackerl':1,'w:Apotheke':2,'w:Weinflasche':2,'w:Gurkenglas':2,'w:Stofftiere':2,'w:Getränkedose':2,'w:Schrauben':2,'w:Joghurtbecher':2,'w:Marmeladenglas':2};
+const LES=[
+ {ic:'♻️',t:'Warum trennen wir Müll?',x:'Wenn wir Müll trennen, kann man daraus wieder neue Sachen machen. Das heißt Recycling. So gibt es weniger Müll.'},
+ {b:'gelb',t:'Gelbe Tonne',x:'In die gelbe Tonne kommen Leicht- und Metallverpackungen: Plastikflaschen, Joghurtbecher, Plastiksäcke, Getränkekartons und Dosen.',c:['🧴 Plastikflasche','🥣 Joghurtbecher','🥛 Milchpackerl','🥫 Konservendose','🥤 Getränkedose']},
+ {b:'rot',t:'Rote Tonne',x:'In die rote Tonne kommen Altpapier und Karton: Zeitungen, Papiersäcke, Papierschnipsel und Schachteln.',c:['📰 Zeitungen','📦 Karton','🛍️ Papiersack','✂️ Papierschnipsel']},
+ {b:'glas',t:'Glascontainer',x:'Durchsichtiges Glas kommt zum Weißglas, das ist der weiße Deckel. Buntes Glas kommt zum Buntglas, das ist der grüne Deckel. Plastik und Porzellan sind kein Glas!',c:['🫙 Gurkenglas: Weißglas','🍾 grüne Weinflasche: Buntglas','🍺 braune Bierflasche: Buntglas']},
+ {b:'bio',t:'Biotonne',x:'In die Biotonne kommen Obstreste, Bananenschalen, Eierschalen und Laub.',c:['🍌 Bananenschale','🍐 Obstreste','🥚 Eierschalen','🍂 Laub']},
+ {b:'rest',t:'Restmüll',x:'In den Restmüll kommt alles, was man nicht wiederverwerten kann: alte Schuhe, Taschentücher, Katzenstreu, alte Stofftiere und kaputtes Geschirr.',c:['👟 Schuhe','🤧 Taschentücher','🐈 Katzenstreu','🧸 Stofftiere']},
+ {b:'sonder',t:'Sondermüll',x:'Sondermüll ist gefährlich: Batterien, Altöl und Medikamente. Medikamente bringt man in die Apotheke.',c:['🔋 Batterien','🛢️ Altöl','💊 Medikamente → Apotheke']},
+ {b:'mist',t:'Mistplatz',x:'Große Sachen wie eine Waschmaschine oder ein Sessel sind Sperrmüll. Die bringt man zum Mistplatz.',c:['🧺 Waschmaschine','🛋️ Sessel','🍴 altes Besteck']},
+ {ic:'🧩',t:'Wörter mit Müll',x:'Mit Müll kann man viele Nomen bauen. Müll vorne: die Mülltonne, der Mülleimer, die Mülltrennung. Müll hinten: der Restmüll, der Biomüll, der Sperrmüll, der Haushaltsmüll.',c:['die Mülltonne','der Müllschlucker','die Müllvermeidung','der Sperrmüll','der Haushaltsmüll']},
+ {ic:'das',t:'Welcher Artikel?',x:'Das letzte Wort bestimmt den Artikel. Müll und die Tonne: die Mülltonne. Rest und der Müll: der Restmüll.',c:['der Müll + die Tonne = die Mülltonne','Bio + der Müll = der Biomüll']}];
+const PARTS=[
+ {id:'lernen',n:'Bibi erklärt',s:'Zuerst lernen',ic:'📖',col:'#8a5cd6'},
+ {id:'tonne',n:'Wohin gehört der Mist?',s:'Müll sortieren',ic:'bin',col:'#13994f'},
+ {id:'glas',n:'Weiß oder bunt?',s:'Glas sortieren',ic:'glas',col:'#0096b8'},
+ {id:'bauen',n:'Wörter mit Müll',s:'Nomen zusammensetzen',ic:'🧩',col:'#f47a1f'},
+ {id:'artikel',n:'der, die, das?',s:'Artikel üben',ic:'das',col:'#2667f0'},
+ {id:'suchsel',n:'Suchsel',s:'Wörter finden',ic:'🔎',col:'#c93a8a'},
+ {id:'schreiben',n:'Schreiben',s:'Rechtschreiben üben',ic:'✏️',col:'#e8345c'},
+ {id:'test',n:'Probe-Test',s:'Wie beim echten Test: von allem etwas',ic:'📝',col:'#c99200',big:1}];
+const SPN=Object.fromEntries(PARTS.map(p=>[p.id,p]));
+let SR=null;
+const SS=()=>{if(!S.sach)S.sach={st:{},miss:Object.assign({},WEAK0)};if(!S.sach.st)S.sach.st={};if(!S.sach.miss)S.sach.miss={};return S.sach};
+function wpick(arr,key,n){const m=SS().miss,w=shuf(arr.filter(x=>(m[key(x)]||0)>0)),o=shuf(arr.filter(x=>!((m[key(x)]||0)>0)));const k=Math.min(w.length,Math.ceil(n*.5));return shuf(w.slice(0,k).concat(o).slice(0,n))}
+const artC=a=>`<span class="${a}">${a}</span>`;
+/* question builders */
+function qBin(x){const[e,w,a,b,why]=x;return{type:'mc',key:'m:'+w,pic:e,big:w,speak:a+' '+w,prompt:'Wohin gehört der Mist?',oc:'bins',opts:Object.keys(BIN),ans:b,lab:o=>binSvg(o)+esc(BIN[o].n),okT:why,badT:'Richtig ist: '+BIN[b].n+'. '+why}}
+function qGlas(x){const[e,w,d,b]=x,L={weiss:'Weißglas',bunt:'Buntglas',kein:'Kein Glas!'},why=b==='weiss'?'Durchsichtiges Glas kommt zum Weißglas.':b==='bunt'?'Buntes Glas kommt zum Buntglas.':'Das ist nicht aus Glas. Es kommt nicht in den Glascontainer.';
+ return{type:'mc',key:'g:'+w,pic:e,big:w,sub:d,speak:w+', '+d,prompt:'Weißglas, Buntglas oder kein Glas?',oc:'bins',opts:['weiss','bunt','kein'],ans:b,lab:o=>(o==='kein'?'<span style="font-size:44px;line-height:56px">🚫</span>':binSvg({lid:o==='weiss'?'#f4f4f4':'#1fa06a'}))+L[o],okT:why,badT:'Richtig ist: '+L[b]+'. '+why}}
+function qComp(c){const r=cWord(c),f=cWrong(c),tip=c[0]==='Haushalt'?'Achtung: Haushaltsmüll hat ein s in der Mitte!':c[1]?'Müll steht vorne: '+r+'.':'Müll steht hinten: '+r+'.';
+ return{type:'mc',key:'c:'+c[0],big:'MÜLL + '+UP(c[0]),speak:'Müll und '+c[0],prompt:'Welches Wort gibt es?',opts:shuf([r,f]),ans:r,okT:c[2]+' '+r+'! '+tip,badT:'Es heißt: '+c[2]+' '+r+'. '+tip}}
+function qCompArt(c){const r=cWord(c),sp=c[1]?'der Müll + '+PA[c[0]]+' '+c[0]:c[0]+' + der Müll';
+ return{type:'mc',key:'a:'+r,big:r,speak:r,prompt:'Welcher Artikel passt?',sub:sp,opts:['der','die','das'],ans:c[2],cls:o=>o,okT:c[2]+' '+r+'. Das letzte Wort bestimmt den Artikel.',badT:'Es heißt: '+c[2]+' '+r+'. Das letzte Wort bestimmt den Artikel: '+sp+'.'}}
+function qArt(x){const[w,a]=x;return{type:'mc',key:'a:'+w,big:w,speak:w,prompt:'Welcher Artikel passt?',opts:['der','die','das'],ans:a,cls:o=>o,okT:a+' '+w+'!',badT:'Es heißt: '+a+' '+w+'.'}}
+function qWrite(x){const[w,a,e]=x;return{type:'write',key:'w:'+w,w,a,e,speak:a+' '+w}}
+/* engine */
+function sachHome(){
+ SS();SR=null;CLEAN&&CLEAN();CLEAN=null;show('sach');BACK=()=>show('home');const st=S.sach.st,tot=PARTS.filter(p=>p.id!=='lernen').reduce((s,p)=>s+(st[p.id]||0),0);
+ const sH=n=>[0,1,2].map(i=>`<svg class="${i<n?'on':''}"><use href="#star"/></svg>`).join('');
+ const ic=p=>p.ic==='bin'?binSvg('gelb'):p.ic==='glas'?binSvg('glas'):p.ic==='das'?'<span style="font-size:17px">das</span>':p.ic;
+ $('#sbody').innerHTML=`<div class="topic"><div class="th">${binSvg('gelb','bn')}<div style="flex:1"><h3>Müll: So viel Mist!</h3><p>Mülltrennung, Wörter mit Müll und Rechtschreibung · ${tot} von 21 Sternen</p></div></div>
+  <div class="parts">${PARTS.map(p=>`<button class="part${p.big?' big':''}" data-p="${p.id}" style="--c:${p.col}"><span class="ic">${ic(p)}</span><span style="flex:1"><b>${p.n}</b><span style="font-size:14px;color:var(--mute)">${p.s}</span></span>${p.id==='lernen'?(st.lernen?'<span style="color:var(--ok);font-size:22px">✓</span>':''):`<span class="stars">${sH(st[p.id]||0)}</span>`}</button>`).join('')}</div></div>
+  <div class="soon">Bald kommen hier mehr Themen für Sachunterricht.</div>`;
+ $('#sbody').querySelectorAll('.part').forEach(b=>b.onclick=()=>sachStart(b.dataset.p));
+ $('#stitle').textContent='Sachunterricht';$('#sdots').innerHTML='';
+}
+function sachStart(id){
+ BACK=sachHome;
+ if(id==='lernen'){lesson(0);return}
+ if(id==='suchsel'){suchsel();return}
+ let qs;
+ if(id==='tonne')qs=wpick(MI,x=>'m:'+x[1],10).map(qBin);
+ else if(id==='glas')qs=wpick(GL,x=>'g:'+x[1],8).map(qGlas);
+ else if(id==='bauen')qs=wpick(MC2,c=>'c:'+c[0],10).map(qComp);
+ else if(id==='artikel')qs=shuf(wpick(MC2,c=>'a:'+cWord(c),5).map(qCompArt).concat(wpick(AW,x=>'a:'+x[0],5).map(qArt)));
+ else if(id==='schreiben')qs=wpick(SW,x=>'w:'+x[0],10).map(qWrite);
+ else qs=shuf([...wpick(MI,x=>'m:'+x[1],4).map(qBin),...wpick(MC2,c=>'c:'+c[0],2).map(qComp),...wpick(MC2,c=>'a:'+cWord(c),1).map(qCompArt),...wpick(AW,x=>'a:'+x[0],2).map(qArt),...wpick(GL,x=>'g:'+x[1],1).map(qGlas)]).concat(wpick(SW,x=>'w:'+x[0],3).map(qWrite));
+ SR={id,qs,i:0,res:[],earn:0};$('#stitle').textContent=SPN[id].n;sq();
+}
+function sdots(){$('#sdots').innerHTML=SR.qs.map((_,i)=>`<i class="${SR.res[i]===true?'ok':SR.res[i]===false?'bad':i===SR.i?'cur':''}"></i>`).join('')}
+function sq(){
+ sdots();window.scrollTo(0,0);const q=SR.qs[SR.i],c=$('#sbody');
+ if(q.type==='write'){
+  c.innerHTML=`<div class="card"><p class="prompt">Hör gut zu und schreib das ${q.ctx?'fehlende Wort':'Wort. Nomen schreibt man groß!'}</p>${q.e?`<div class="pic">${q.e}</div>`:''}
+   <div class="row"><button class="btn s" data-say="${esc(q.speak)}"><svg><use href="#spk"/></svg>Anhören</button><button class="btn w" data-say="${esc(q.w)}" data-slow="1">Langsam</button></div>
+   <p class="split" style="${q.ctx?'font-size:24px;color:var(--ink)':''}">${q.ctx||q.a+' …'}</p><input class="wrt" id="win" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Wort schreiben">
+   <div class="kbd">${['ä','ö','ü','ß','Ä','Ö','Ü'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="wchk">Prüfen</button></div><div id="sfb"></div></div>`;
+  const inp=$('#win');c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+b.dataset.k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1)});
+  inp.onkeydown=e=>{if(e.key==='Enter')$('#wchk').click()};$('#wchk').onclick=()=>checkWrite(q);say(q.speak);return}
+ c.innerHTML=`<div class="card">${SR.rule?ruleBox(SR.rule):''}<p class="prompt">${esc(q.prompt)}</p>${q.pic?`<div class="pic">${q.pic}</div>`:''}
+  <div class="row"><div class="big${q.long||q.big.length>12?' m':''}">${esc(q.big)}</div>${spkB(q.speak)}</div>${q.sub?`<p class="split">${esc(q.sub)}</p>`:''}
+  <div class="opts ${q.oc||(q.long?'long':'')}">${q.opts.map((o,i)=>`<button class="opt ${q.cls?q.cls(o):''}" data-o="${i}">${q.lab?q.lab(o):esc(o)}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ if(q.auto)say(q.speak);
+ c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.done)return;const i=+b.dataset.o,ok=q.opts[i]===q.ans;
+  if(!ok&&SR.guided&&!q.tried){q.tried=1;b.classList.add('bad');b.disabled=true;$('#sfb').innerHTML=`<div class="fb bad">${bibi(S.eq)}<div><b>Tipp von Bibi</b><p>${esc(q.hint||'Versuch es nochmal!')}</p></div></div>`;say(q.hint||'Versuch es nochmal!');return}
+  q.done=1;
+  c.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(q.opts[j]===q.ans)x.classList.add('ok');else if(j===i)x.classList.add('bad')});
+  sfin(q,ok,ok?q.okT:q.badT)});
+}
+function diffH(t,w){let o='';for(let i=0;i<w.length;i++)o+=t[i]===w[i]?esc(w[i]):`<span style="color:var(--bad);text-decoration:underline">${esc(w[i])}</span>`;return o}
+function checkWrite(q){
+ const inp=$('#win'),t=inp.value.trim().replace(/\s+/g,' ');if(!t){inp.focus();return}
+ if(q.fix){if(t===q.w){q.fix=0;inp.disabled=true;$('#wchk').disabled=true;say('Super, jetzt stimmt es!');sfin(q,false,'Jetzt stimmt es! '+esc((q.a+' '+q.w).trim()),1)}else{inp.classList.add('shake');say(q.w,.7);toast('Noch nicht ganz. Schau genau hin!')}return}
+ if(q.done)return;q.done=1;const ok=t===q.w;
+ if(ok){inp.disabled=true;$('#wchk').disabled=true;sfin(q,true,esc((q.a+' '+q.w).trim())+': richtig geschrieben!');return}
+ const capOnly=t.toLowerCase()===q.w.toLowerCase();
+ SR.res[SR.i]=false;srec(q,false);sdots();q.fix=1;inp.value='';inp.focus();
+ $('#sfb').innerHTML=`<div class="fb bad">${bibi(S.eq)}<div><b>Fast!</b><p>Du hast geschrieben: <s>${esc(t)}</s></p><p style="font:600 30px Fredoka,sans-serif;letter-spacing:.04em">${diffH(t,q.w)}</p><p style="color:var(--mute)">${capOnly?(q.w[0]===q.w[0].toLowerCase()?'Dieses Wort schreibt man hier klein.':'Achte auf den großen Anfang!'):'Die roten Buchstaben waren falsch.'} Schreib das Wort jetzt noch einmal richtig ab.</p></div></div>`;
+ say('Schau genau: '+q.w+'. Schreib es noch einmal.');
+}
+function srec(q,ok){const lc=q.cat||SR.cat;if(lc)logArea(lc,ok);const m=SS().miss;m[q.key]=ok?Math.max(0,(m[q.key]||0)-1):Math.min(3,(m[q.key]||0)+1);if(ok){const t=today();S.days[t]=(S.days[t]||0)+1;gain(1,1);SR.earn++}save();head()}
+function sfin(q,ok,msg,already){
+ if(!already){SR.res[SR.i]=ok;srec(q,ok);sdots()}
+ const last=SR.i===SR.qs.length-1;say(ok?(q.type==='write'?'Richtig!':msg.replace(/<[^>]+>/g,'')):msg.replace(/<[^>]+>/g,''));
+ $('#sfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${bibi(S.eq)}<div><b>${ok?PRAISE[Math.random()*PRAISE.length|0]:already?'Gut gemacht!':'Fast!'}</b><p>${msg}</p></div><button class="btn" id="snx">${last?'Fertig':'Weiter'} →</button></div>`;
+ $('#snx').onclick=()=>{if(SR.i<SR.qs.length-1){SR.i++;sq()}else send()};$('#snx').focus({preventScroll:true});$('#sfb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function send(){
+ if(SR.end){const n=SR.qs.length,r=SR.res.filter(Boolean).length;if(r===n)gain(3,3);save();head();$('#sdots').innerHTML='';SR.end(r,n);return}
+ const n=SR.qs.length,r=SR.res.filter(Boolean).length,p=r/n,st=p>=.9?3:p>=.7?2:p>=.4?1:0;
+ if(r===n){gain(3,3);SR.earn+=3}
+ const sc=SS().st;sc[SR.id]=Math.max(sc[SR.id]||0,st);save();head();$('#sdots').innerHTML='';
+ $('#sbody').innerHTML=`<div class="card">${bibi(S.eq,'').replace('<svg','<svg style="width:130px;height:118px"')}
+  <div class="bigstars">${[0,1,2].map(i=>`<svg style="fill:${i<st?'#ffcc33':'#e9e2d2'}"><use href="#star"/></svg>`).join('')}</div>
+  <div class="big m">${r} von ${n} richtig</div>
+  <p class="prompt">${st===3?'Perfekt! Du bist eine echte Müll-Expertin!':st===2?'Sehr gut! Noch ein bisschen üben.':'Gut gemacht! Übung macht die Meisterin.'}</p>
+  <p class="row" style="font:600 22px Fredoka,sans-serif">+${SR.earn} <svg style="width:30px;height:30px"><use href="#gem"/></svg>${r===n?' (mit Bonus!)':''}</p>
+  <div class="row"><button class="btn" id="sag">Nochmal</button><button class="btn w" id="sbk">Zu den Themen</button></div></div>`;
+ const id=SR.id;$('#sag').onclick=()=>sachStart(id);$('#sbk').onclick=sachHome;
+ if(st>=2)confetti();say(r+' von '+n+' richtig!');
+}
+function lesson(i){
+ BACK=sachHome;
+ const L=LES[i];$('#stitle').textContent='Bibi erklärt';$('#sdots').innerHTML=LES.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('');window.scrollTo(0,0);
+ const hd=L.b?binSvg(L.b):L.ic==='das'?'<span class="em"><span class="der">der</span> <span class="die">die</span> <span class="das">das</span></span>':`<span class="em">${L.ic}</span>`;
+ $('#sbody').innerHTML=`<div class="card lesson"><div class="lh">${hd}<h3 style="flex:1">${esc(L.t)}</h3>${spkB(L.x)}</div><p>${esc(L.x)}</p>${L.c?`<div class="chips">${L.c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+  <div class="lnav"><button class="btn w" id="lp"${i?'':' disabled'}>← Zurück</button><i>${i+1} / ${LES.length}</i><button class="btn" id="ln">${i<LES.length-1?'Weiter →':'Fertig ✓'}</button></div></div>`;
+ $('#lp').onclick=()=>lesson(i-1);$('#ln').onclick=()=>{if(i<LES.length-1)lesson(i+1);else{const s=SS();if(!s.st.lernen){s.st.lernen=1;gain(5,5);toast('+5 Glitzersteine fürs Lernen!')}save();head();sachHome()}};
+ say(L.t+'. '+L.x);
+}
+/* word search */
+function suchsel(){
+ BACK=sachHome;
+ const N=10,g=Array.from({length:N},()=>Array(N).fill('')),placed=[];
+ const pool=wpick(SUW.filter(w=>w.length<=N),w=>'s:'+w,12);
+ for(const w of pool){if(placed.length>=6)break;if(placed.some(p=>p.w.includes(w)||w.includes(p.w)))continue;
+  for(let t=0;t<80;t++){const v=Math.random()<.5,r=Math.random()*(v?N-w.length+1:N)|0,c=Math.random()*(v?N:N-w.length+1)|0;let ok=true;
+   for(let k=0;k<w.length;k++){const y=r+(v?k:0),x=c+(v?0:k);if(g[y][x]&&g[y][x]!==w[k]){ok=false;break}}
+   if(ok){const cells=[];for(let k=0;k<w.length;k++){const y=r+(v?k:0),x=c+(v?0:k);g[y][x]=w[k];cells.push(y*N+x)}placed.push({w,cells});break}}}
+ const AB='ABCDEFGHIKLMNOPRSTUVWZÄÖÜ';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!g[y][x])g[y][x]=AB[Math.random()*AB.length|0];
+ SR={id:'suchsel',placed,found:new Set(),miss:0,earn:0,a:null,res:[],qs:[]};$('#stitle').textContent='Suchsel';$('#sdots').innerHTML='';window.scrollTo(0,0);
+ $('#sbody').innerHTML=`<div class="card"><p class="prompt">Finde die Wörter! Sie stehen von links nach rechts oder von oben nach unten. Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben.</p>
+  <div class="fl" id="sfl"></div><div class="sgrid" id="sgr" style="grid-template-columns:repeat(${N},1fr)">${g.flat().map((ch,i)=>`<button data-i="${i}">${ch}</button>`).join('')}</div><div id="sfb"></div></div>`;
+ const fl=()=>{$('#sfl').innerHTML=placed.map(p=>`<span class="${SR.found.has(p.w)?'ok':''}">${SR.found.has(p.w)?esc(SUA[p.w]):p.w}</span>`).join('')};fl();
+ const B=[...$('#sgr').children];
+ B.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(SR.a===null){SR.a=i;b.classList.add('a');return}
+  const a=SR.a;SR.a=null;B[a].classList.remove('a');if(a===i)return;
+  const lo=Math.min(a,i),hi=Math.max(a,i),same=Math.floor(lo/N)===Math.floor(hi/N),vert=lo%N===hi%N;let cells=[];
+  if(same)for(let k=lo;k<=hi;k++)cells.push(k);else if(vert)for(let k=lo;k<=hi;k+=N)cells.push(k);
+  const hit=placed.find(p=>!SR.found.has(p.w)&&p.cells.length===cells.length&&p.cells.every((x,j)=>x===cells[j]));
+  if(hit){SR.found.add(hit.w);hit.cells.forEach(x=>B[x].classList.add('f'));fl();const m=SS().miss,k='s:'+hit.w;m[k]=Math.max(0,(m[k]||0)-1);gain(1,1);SR.earn++;const t=today();S.days[t]=(S.days[t]||0)+1;save();head();say(SUA[hit.w]);
+   if(SR.found.size===placed.length){const st=SR.miss<=1?3:SR.miss<=4?2:1;gain(3,3);SR.earn+=3;const sc=SS().st;sc.suchsel=Math.max(sc.suchsel||0,st);save();head();confetti();
+    $('#sfb').innerHTML=`<div class="fb ok">${bibi(S.eq)}<div><b>Alle gefunden!</b><p>+${SR.earn} Glitzersteine. ${'⭐'.repeat(st)}</p></div><div class="row"><button class="btn" id="sag">Neues Suchsel</button><button class="btn w" id="sbk">Zu den Themen</button></div></div>`;
+    $('#sag').onclick=suchsel;$('#sbk').onclick=sachHome;$('#sfb').scrollIntoView({block:'nearest',behavior:'smooth'});say('Super! Du hast alle Wörter gefunden!')}}
+  else{SR.miss++;(cells.length?cells:[a,i]).forEach(x=>{B[x].classList.add('x');setTimeout(()=>B[x].classList.remove('x'),600)})}});
+ say('Finde die Wörter im Suchsel!');
+}
+
+/* ================= Bibi-Kino: watch, learn, practise, quiz ================= */
+/* noun table: [noun, gender, plural, emoji] */
+const NT=`Ball m Bälle ⚽|Hund m Hunde 🐶|Baum m Bäume 🌳|Bus m Busse 🚌|Stuhl m Stühle 🪑|Apfel m Äpfel 🍎|Schlüssel m Schlüssel 🔑|Koffer m Koffer 🧳|Hut m Hüte 🎩|Stift m Stifte ✏️|Freund m Freunde 🧒|Vogel m Vögel 🐦|Bank f Bänke 🪑|Katze f Katzen 🐱|Tasche f Taschen 👜|Banane f Bananen 🍌|Blume f Blumen 🌸|Lampe f Lampen 💡|Gitarre f Gitarren 🎸|Torte f Torten 🎂|Brille f Brillen 👓|Freundin f Freundinnen 👧|Welle f Wellen 🌊|Erdbeere f Erdbeeren 🍓|Buch n Bücher 📖|Auto n Autos 🚗|Fahrrad n Fahrräder 🚲|Kind n Kinder 🧒|Haus n Häuser 🏠|Mikrofon n Mikrofone 🎤|Fenster n Fenster 🪟|Bild n Bilder 🖼️|Handy n Handys 📱|Land n Länder 🗺️|Glas n Gläser 🥛|Tier n Tiere 🐼`.split('|').map(s=>{const[n,g,p,e]=s.split(' ');return{n,g,p,e}});
+const NOM={m:'der',f:'die',n:'das'},AKK={m:'den',f:'die',n:'das'},DAT={m:'dem',f:'der',n:'dem'};
+const Nx=n=>NT.find(x=>x.n===n);
+const gap='<span style="color:#8a5cd6">___</span>';
+function gPhr(n,h){const out=[];shuf(NT).slice(0,n).forEach((x,i)=>{const k=i%3;
+ if(k===0)out.push(mcq({cat:'artikel',key:'ph:a'+x.n,pic:x.e,big:x.n,speak:x.n,prompt:'Welcher Artikel passt?',opts:['der','die','das'],ans:NOM[x.g],cls:o=>o,okT:`${NOM[x.g]} ${x.n}, mit ${DAT[x.g]} ${x.n}, die ${x.p}`,badT:`Es heißt: ${NOM[x.g]} ${x.n}, mit ${DAT[x.g]} ${x.n}, die ${x.p}`,hint:h?'Sag es laut: der, die oder das '+x.n+'?':''}));
+ else if(k===1)out.push(mcq({cat:'end',key:'ph:d'+x.n,pic:x.e,big:'mit ___ '+x.n,speak:NOM[x.g]+' '+x.n,sub:NOM[x.g]+' '+x.n,prompt:'Was passt nach „mit“?',opts:['dem','der','den'],ans:DAT[x.g],okT:`mit ${DAT[x.g]} ${x.n}! ${x.g==='f'?'die wird nach mit zu der.':'der und das werden nach mit zu dem.'}`,badT:`Es heißt: mit ${DAT[x.g]} ${x.n}. ${x.g==='f'?'die wird nach mit zu der.':'der und das werden nach mit zu dem.'}`,hint:h?'der und das werden zu dem. die wird zu der.':''}));
+ else{const wr=[x.n+(x.p===x.n?'s':''),x.n+(/e$/.test(x.n)?'s':'en')].filter(w=>w!==x.p);const w2=wr.length>1?wr:[...wr,x.p+'s'];out.push(mcq({cat:'plural',key:'ph:p'+x.n,pic:x.e+x.e,big:'viele …',sub:'ein'+(x.g==='f'?'e':'')+' '+x.n,speak:NOM[x.g]+' '+x.n+', viele',prompt:'Wie heißt die Mehrzahl?',opts:shuf([x.p,...w2.slice(0,2)]),ans:x.p,okT:'viele '+x.p+'! die '+x.p,badT:'Es heißt: viele '+x.p,hint:h?'Eins: '+x.n+'. Und zwei …?':''}))}});return out}
+const DS=[['Ich spiele mit ___.','mein','Papa','m'],['Lidia fährt mit ___ in die Schule.','d','Bus','m'],['Bibi sitzt auf ___.','ein','Bank','f'],['Wir gehen mit ___ spazieren.','unser','Hund','m'],['Ich rede mit ___.','mein','Freundin','f'],['Bibi singt mit ___.','ein','Mikrofon','n'],['Er kommt aus ___.','d','Haus','n'],['Die Katze schläft auf ___.','d','Stuhl','m'],['Das Meer kam mit ___.','ein','Welle','f'],['Ich fahre mit ___.','mein','Fahrrad','n'],['Mama kommt mit ___ zurück.','ein','Torte','f'],['Tom spielt mit ___.','sein','Bruder','m'],['Lidia tanzt mit ___.','ihr','Mama','f'],['Bibi wohnt in ___.','ein','Zimmer','n'],['Ich schreibe mit ___.','ein','Stift','m'],['Sie spricht von ___.','ihr','Lehrerin','f']];
+const dsF=(st,g)=>st==='d'?{r:DAT[g],o:['dem','der','den']}:{r:st+(g==='f'?'er':'em'),o:[st+'em',st+'er',st+'en']};
+function gDat(n,h){return shuf(DS).slice(0,n).map(([s,st,no,g])=>{const f=dsF(st,g),full=s.replace('___',f.r+' '+no);return mcq({cat:'end',key:'dat:'+s,big:s.replace('___','___ '+no),speak:s.replace('___',''),prompt:'Welches Wort passt in die Lücke?',sub:NOM[g]+' '+no,opts:shuf(f.o),ans:f.r,okT:full,badT:'Richtig: '+full+' ('+NOM[g]+' → '+DAT[g]+')',hint:h?(g==='f'?'die '+no+': die wird zu der, einer, meiner.':NOM[g]+' '+no+': wird zu dem, einem, meinem.'):''})})}
+/* mall items: [id, emoji, adjective stem, noun, gender, price, shop, x, y, size] */
+const MI2=[
+ ['ballon','🎈','rot','Luftballon','m',40,'s',90,22,9],['teddy','🧸','braun','Teddy','m',60,'s',66,84,11],['ball','⚽','rund','Ball','m',45,'s',40,90,7],['puzzle','🧩','schwer','Puzzle','n',55,'s',53,91,7],['drachen','🪁','bunt','Drachen','m',80,'s',72,14,11],['auto','🏎️','schnell','Rennauto','n',110,'s',26,91,11],['robo','🤖','lustig','Roboter','m',150,'s',80,78,12],['ente','🦆','gelb','Ente','f',50,'s',60,93,7],
+ ['mikro','🎤','silbern','Mikrofon','n',90,'k',34,76,8],['gitarre','🎸','cool','Gitarre','f',160,'k',18,74,14],['kopfh','🎧','groß','Kopfhörer','m',95,'k',47,16,9],['disco','🪩','glitzernd','Discokugel','f',180,'k',50,8,11],['trommel','🥁','laut','Trommel','f',120,'k',90,88,11],['klavier','🎹','neu','Klavier','n',220,'k',12,90,14],['poster','🖼️','bunt','Bild','n',70,'k',30,24,13],['stern','🌟','golden','Stern','m',85,'k',62,24,8],
+ ['bett','🛏️','weich','Bett','n',200,'z',86,68,20],['pflanze','🪴','grün','Pflanze','f',65,'z',6,66,11],['lampe','💡','hell','Lampe','f',60,'z',38,8,8],['uhr','🕰️','alt','Uhr','f',75,'z',16,34,9],['tv','📺','groß','Fernseher','m',240,'z',28,60,14],['regal','📚','dick','Buch','n',50,'z',70,58,9],['korb','🧺','klein','Korb','m',45,'z',96,92,8],['spiegel','🪞','rund','Spiegel','m',100,'z',74,38,10],
+ ['rakete','🚀','schnell','Rakete','f',190,'f',8,16,12],['fern','🔭','lang','Fernrohr','n',170,'f',46,66,12],['mikrosk','🔬','genau','Mikroskop','n',165,'f',58,68,10],['globus','🌍','blau','Globus','m',130,'f',22,46,9],['dino','🦖','grün','Dinosaurier','m',175,'f',94,48,13],['magnet','🧲','stark','Magnet','m',70,'f',34,92,7],['ufo','🛸','geheim','Raumschiff','n',250,'f',84,8,13],['vulkan','🌋','heiß','Vulkan','m',210,'f',62,44,11]].map(a=>({id:a[0],e:a[1],aj:a[2],n:a[3],g:a[4],p:a[5],sh:a[6],x:a[7],y:a[8],s:a[9]}));
+const akkF=x=>AKK[x.g]+' '+x.aj+(x.g==='m'?'en':'e')+' '+x.n;
+function gAkk(n,h){return shuf(MI2).slice(0,n).map((x,i)=>{const full='Ich kaufe '+akkF(x)+'.';
+ if(i%2)return mcq({cat:'end',key:'ak:'+x.id,pic:x.e,big:'Ich kaufe ___ '+x.n+'.',sub:NOM[x.g]+' '+x.n,speak:NOM[x.g]+' '+x.n,prompt:'Was sagst du im Geschäft?',opts:x.g==='m'?['der','den','dem']:x.g==='f'?['die','der','den']:['das','den','dem'],ans:AKK[x.g],okT:'Ich kaufe '+AKK[x.g]+' '+x.n+'.',badT:'Richtig: Ich kaufe '+AKK[x.g]+' '+x.n+'.'+(x.g==='m'?' Nur der wird zu den!':' die und das bleiben gleich.'),hint:h?'Nur der verändert sich: der wird zu den.':''});
+ const w1=x.g==='m'?'der '+x.aj+'e '+x.n:'den '+x.aj+'en '+x.n,w2=AKK[x.g]+' '+x.aj+(x.g==='m'?'e':'er')+' '+x.n;
+ return mcq({cat:'end',long:1,key:'aj:'+x.id,pic:x.e,big:'Ich kaufe …',speak:full,prompt:'Welcher Satz ist richtig?',opts:shuf([akkF(x),w1,w2]).map(o=>'Ich kaufe '+o+'.'),ans:full,okT:full,badT:'Richtig: '+full,hint:h?'der wird zu den. Und das Wiewort bekommt dann -en.':''})})}
+const EZ=[['Gestern ging Bibi in den Park.','Dort ___ sie einen Ball.','fand','findet','hat gefunden'],['Lidia wachte früh auf.','Sie ___ ein Brot.','aß','isst','hat gegessen'],['Der Wind war stark.','Plötzlich ___ der Hut weg.','flog','fliegt','ist geflogen'],['Papa kochte Suppe.','Lidia ___ ihm.','half','hilft','hat geholfen'],['Die Kinder spielten Fußball.','Matteo ___ den Ball zu fest.','schoss','schießt','hat geschossen'],['Es war Nacht.','Bibi ___ tief und fest.','schlief','schläft','hat geschlafen'],['Der Hund bellte laut.','Dann ___ er in den Garten.','lief','läuft','ist gelaufen'],['Im Zoo sahen wir Löwen.','Der größte Löwe ___ sehr müde.','war','ist','ist gewesen'],['Mama machte die Tür auf.','Vor der Tür ___ ein Paket.','lag','liegt','ist gelegen'],['Das Konzert begann.','Alle Fans ___ laut.','sangen','singen','haben gesungen'],['Lena verlor ihren Schlüssel.','Sie ___ ihn überall.','suchte','sucht','hat gesucht'],['Am Nachmittag regnete es.','Tom ___ ein Buch.','las','liest','hat gelesen'],['Die Rakete startete.','Der Roboter ___ aus dem Fenster.','sah','sieht','hat gesehen'],['Opa erzählte einen Witz.','Alle Kinder ___.','lachten','lachen','haben gelacht'],['Bibi hatte Durst.','Sie ___ ein Glas Wasser.','trank','trinkt','hat getrunken'],['Das Spiel war spannend.','Am Ende ___ unsere Mannschaft.','gewann','gewinnt','hat gewonnen']];
+function gErz(n,h){return shuf(EZ).slice(0,n).map(([a,b,r,w1,w2])=>{const c=w2.split(' '),alt=b.replace('___',r);return mcq({cat:'zeit',key:'ez:'+a,long:1,big:a+' '+b,speak:a+' '+b.replace('___',''),prompt:'Die Geschichte bleibt in einer Zeit. Welches Wort passt?',opts:shuf([r,w1,w2]),ans:r,okT:a+' '+alt,badT:'Richtig: '+a+' '+alt+' So bleibt alles in der Mitvergangenheit.',hint:h?'Schau auf das Verb im ersten Satz. Es ist Mitvergangenheit!':''})})}
+const WWS=[['Gestern ___ ich müde.','war'],['Das ist wirklich ___!','wahr'],['Der Ball ___ sehr hart.','war'],['Ist die Geschichte ___?','wahr'],['Vor vielen Jahren ___ Lea klein.','war'],['Am Montag ___ ich im Kino.','war'],['Dein Traum wird ___.','wahr'],['Das kann nicht ___ sein!','wahr'],['Mein Wochenende ___ super.','war'],['Bibi ___ sehr fröhlich.','war'],['Es ist ___: Bibi kann fliegen!','wahr'],['Die Suppe ___ heiß.','war'],['Richtig oder falsch? Das ist ___.','wahr'],['Wer ___ gestern bei dir?','war']];
+function gWar(n,h){return shuf(WWS).slice(0,n).map(([s,a])=>{const f=s.replace('___',a);return mcq({cat:'recht',key:'ww:'+s,big:s,speak:f,prompt:'war oder wahr?',opts:['war','wahr'],ans:a,okT:f+(a==='war'?' war = Mitvergangenheit von ist.':' wahr = es stimmt.'),badT:'Richtig: '+f+(a==='war'?' war = Mitvergangenheit von ist.':' wahr = es stimmt.'),hint:h?'Kannst du „richtig“ sagen? Dann wahr mit h. Sonst war.':''})})}
+const RD=[['Mia','sagt','Ich gehe nach Hause','.'],['Paul','fragt','Wo ist mein Ball','?'],['Mama','ruft','Beeil dich','!'],['Bibi','sagt','Ich habe Hunger','.'],['Lidia','fragt','Kommst du mit','?'],['Der Opa','ruft','Das Essen ist fertig','!'],['Tom','sagt','Heute regnet es','.'],['Die Lehrerin','fragt','Wer weiß die Antwort','?'],['Emma','ruft','Wir haben gewonnen','!'],['Papa','sagt','Morgen backen wir Kuchen','.']];
+function gRede(n,h){const L=[];RD.forEach(r=>{L.push([r,0]);L.push([r,1])});return shuf(L).slice(0,n).map(([[p,v,s,z],k])=>{const pl=p.replace(/^(Der|Die) /,x=>x.toLowerCase());
+ const ok=k?`„${s}${z==='.'?'':z}“, ${v} ${pl}.`:`${p} ${v}: „${s}${z}“`;
+ const w=k?[`„${s}${z==='.'?'.':''}“ ${v} ${pl}.`,`${s}${z==='.'?'':z}, ${v} ${pl}.`]:[`${p} ${v}, ${s}${z}`,`${p} ${v} „${s}“${z}`];
+ return mcq({cat:'satz',long:1,key:'rd:'+k+s,big:'„…“',speak:p+' '+v+'. '+s,prompt:'Wo sind alle Zeichen richtig?',opts:shuf([ok,...w]),ans:ok,okT:ok,badT:'Richtig: '+ok,hint:h?(k?'Zuerst „ unten, dann “ oben, dann Komma.':'Nach '+v+' kommt ein Doppelpunkt. Dann „ unten und “ oben.'):''})})}
+const DPW=[['gewinnen','gewinen'],['kommen','komen'],['konnte','konte'],['wollte','wolte'],['hatte','hate'],['kaputt','kaput'],['Mannschaft','Manschaft'],['schaffen','schafen'],['passen','pasen'],['Mitternacht','Miternacht'],['Schatten','Schaten'],['müssen','müsen'],['plötzlich','plözlich'],['Zimmer','Zimer'],['rennen','renen'],['treffen','trefen'],['bekommen','bekomen'],['Wasser','Waser'],['Sommer','Somer'],['Teller','Teler']];
+function gDop(n,h){return shuf(DPW).slice(0,n).map(([r,w])=>mcq({cat:'recht',key:'dp:'+r,big:'🔊',auto:1,speak:r,prompt:'Hör gut zu. Welches Wort ist richtig?',opts:shuf([r,w]),ans:r,okT:r+'! Kurzer Vokal, dann zwei Mitlaute.',badT:'Richtig: '+r+'. Der Vokal ist kurz, darum zwei Mitlaute.',hint:h?'Klatsch das Wort! Klingt der Vokal kurz? Dann doppelt.':''}))}
+const PLQ=[['Was machst du zuerst, wenn du eine Geschichte schreibst?','Bilder ansehen und Ideen sammeln','Schnell losschreiben','Den Schluss schreiben'],['Welcher Anfang macht die Geschichte spannend?','Plötzlich hörte ich ein Geräusch.','Dann war da ein Geräusch.','Und dann und dann ein Geräusch.'],['Du hast dreimal „Dann“ geschrieben. Was machst du?','Ich nehme andere Satzanfänge.','Ich schreibe noch ein Dann.','Ich lösche die Geschichte.'],['Was machst du nach dem Schreiben?','Alles noch einmal langsam lesen','Sofort abgeben','Das Heft zumachen'],['Wie prüfst du am besten?','Immer nur eine Sache auf einmal','Alles gleichzeitig und schnell','Gar nicht'],['Welcher Satz passt zum Schluss?','Am Ende waren alle glücklich.','Es war einmal ein Hund.','Plötzlich krachte es.'],['Welcher Satz sagt mehr?','Der kleine Hund lief schnell in den Park.','Der Hund lief.','Hund Park.'],['Was braucht jeder Satz?','Einen großen Anfang und ein Zeichen am Ende','Ein Bild','Zehn Wörter'],['Welcher Satzanfang zeigt die Zeit?','Kurze Zeit später','Traurig','Im Garten'],['In welcher Zeit schreibst du eine Geschichte über gestern?','Mitvergangenheit: Er ging.','Gegenwart: Er geht.','Einmal so und einmal so']];
+function gPlan(n,h){return shuf(PLQ).slice(0,n).map(([q,r,a,b])=>mcq({cat:'wri',long:1,key:'pl2:'+q,big:q,speak:q,prompt:'Schreib-Profi',opts:shuf([r,a,b]),ans:r,okT:r,badT:'Besser: '+r,hint:h?'Denk an Bibis drei Schritte: planen, schreiben, prüfen.':''}))}
+function gMull(n,h){return shuf(MI).slice(0,n).map(x=>Object.assign(qBin(x),{hint:h?x[4]:''}))}
+/* films: scene = [spoken text, background, actors [what,x,y,size,anim,delay], words [html,x,y,size,delay]] */
+const KINO=[
+{id:'eine',n:'Eine Geschichte, eine Zeit',ic:'⏳',col:'#0096b8',gen:gErz,rule:'Wenn du eine Geschichte über früher schreibst, bleiben alle Verben in der Mitvergangenheit.',ex:['Er ging. Er sah. Er lachte.','nicht: Er ging. Er sieht.','nicht: Er hat gelacht.'],film:[
+ ['Bibi hat eine Zeitmaschine. Sie reist nach gestern!','night',[['B',30,62,24,'hop',0],['⏳',66,48,22,'spin',.3]],[['gestern',66,82,5,1]]],
+ ['Gestern ging Bibi in den Park. Ging ist Mitvergangenheit.','sky',[['B',26,60,22,'left',0],['🌳',80,44,26,'pop',.2]],[['Bibi <b class="hot">ging</b> in den Park.',50,88,5,.8]]],
+ ['Oje! Jetzt springt die Geschichte in eine andere Zeit. Bibi sieht einen Hund? Das passt nicht!','sky',[['B',26,60,22,'',0],['🐶',72,62,18,'pop',.3],['⚡',50,28,16,'spin',.8]],[['Bibi <s>sieht</s> einen Hund.',50,88,5,1]]],
+ ['So ist es richtig: Bibi sah einen Hund. Alles bleibt gestern.','sky',[['B',26,60,22,'hop',0],['🐶',72,62,18,'hop',.2]],[['Bibi <b class="hot">sah</b> einen Hund.',50,88,5,.6]]],
+ ['Merk dir: ging, sah, lachte, war. Eine Geschichte, eine Zeit!','stage',[['B',50,60,26,'hop',0]],[['ging',18,24,5.5,.3],['sah',38,14,5.5,.7],['lachte',63,14,5.5,1.1],['war',83,24,5.5,1.5]]]]},
+{id:'war',n:'war oder wahr?',ic:'🔍',col:'#e8345c',gen:gWar,rule:'war ist die Mitvergangenheit von ist. wahr mit h heißt: Es stimmt.',ex:['Gestern war ich müde.','Das ist wahr. = Das stimmt.','Trick: Kannst du „richtig“ sagen? Dann mit h!'],film:[
+ ['Zwei Wörter klingen genau gleich. War und wahr. Wie findest du das richtige?','stage',[['B',50,66,22,'hop',0]],[['war',24,30,9,.3],['wahr',76,30,9,.7]]],
+ ['War ohne h heißt: Es ist schon vorbei. Heute ist Bibi froh. Gestern war Bibi traurig.','night',[['B',28,60,22,'',0],['🌧️',62,30,18,'drop',.4]],[['Gestern <b class="hot">war</b> Bibi traurig.',50,88,5,.9]]],
+ ['Wahr mit h heißt: Es stimmt! Pandas essen Bambus. Das ist wahr.','sky',[['🐼',30,58,24,'pop',0],['🎋',62,54,24,'pop',.5]],[['Das ist wa<b class="hot">h</b>r!',50,88,5.5,1]]],
+ ['Bibis Trick: Kannst du richtig sagen? Dann schreib wahr mit h, wie Ha, stimmt!','lab',[['B',26,60,22,'hop',0],['✅',70,44,20,'pop',.6]],[['richtig? → wa<b class="hot">h</b>r',50,88,5.5,1]]]]},
+{id:'mit',n:'mit dem, mit der',ic:'🤝',col:'#2667f0',gen:gDat,rule:'Nach mit, aus, von und bei verändert sich der Artikel: der und das werden zu dem, die wird zu der.',ex:['der Ball → mit dem Ball','das Kind → mit dem Kind','die Mama → mit der Mama','mein Papa → mit meinem Papa'],film:[
+ ['Das kleine Wort mit kann zaubern. Es verwandelt den Artikel!','stage',[['B',28,62,24,'hop',0],['🪄',58,46,16,'spin',.4]],[['mit',78,40,11,.8]]],
+ ['Der Ball. Mit. Und puff: mit dem Ball!','sky',[['⚽',30,48,20,'drop',0],['✨',52,40,14,'spin',1]],[['<b class="der">der</b> Ball',28,82,5.5,.2],['mit <b class="der">dem</b> Ball',72,82,5.5,1.5]]],
+ ['Das Fahrrad. Bibi fährt mit dem Fahrrad.','sky',[['🚲',34,58,26,'left',0],['B',34,38,16,'left',0]],[['<b class="das">das</b> Fahrrad',26,86,5,.4],['mit <b class="das">dem</b> Fahrrad',72,86,5,1.4]]],
+ ['Die Freundin. Bibi tanzt mit der Freundin.','stage',[['B',36,56,22,'hop',0],['💃',62,54,20,'hop',.3]],[['<b class="die">die</b> Freundin',24,86,5,.4],['mit <b class="die">der</b> Freundin',70,86,5,1.4]]],
+ ['Und bei mein? Mein Papa, mit meinem Papa. Meine Mama, mit meiner Mama.','school',[['👨',28,46,20,'pop',0],['👩',72,46,20,'pop',.6]],[['mit mein<b class="hot">em</b> Papa',27,84,4.8,.4],['mit mein<b class="hot">er</b> Mama',73,84,4.8,1.1]]]]},
+{id:'mall',n:'Einkaufen: den, die, das',ic:'🛍️',col:'#ff3ea5',gen:gAkk,rule:'Beim Kaufen, Sehen und Haben wird nur der zu den. die und das bleiben gleich.',ex:['der Ball → Ich kaufe den Ball.','die Lampe → Ich kaufe die Lampe.','das Buch → Ich kaufe das Buch.','der rote Ball → den roten Ball'],film:[
+ ['Bibi geht in die Mall. Was kauft sie heute?','mall',[['B',22,58,24,'left',0],['🛍️',52,56,18,'pop',.6],['👗',72,36,15,'pop',.9],['🎧',86,52,13,'pop',1.2]],[]],
+ ['Der Ball liegt im Regal. Bibi kauft den Ball. Der wird zu den!','mall',[['⚽',30,42,20,'drop',0],['B',74,56,22,'hop',0]],[['<b class="der">der</b> Ball',27,82,5.5,.3],['Ich kaufe <b class="der">den</b> Ball.',70,86,5,1.4]]],
+ ['Die Lampe bleibt die Lampe. Das Buch bleibt das Buch. Ganz einfach!','mall',[['💡',30,42,18,'pop',0],['📖',70,42,18,'pop',.8]],[['<b class="die">die</b> Lampe',28,80,5.5,.3],['<b class="das">das</b> Buch',70,80,5.5,1.1]]],
+ ['Und mit Wiewort? Ich kaufe den roten Ball. Den, und dann en am Ende.','mall',[['🎈',28,44,20,'hop',0],['B',74,56,22,'',0]],[['d<b class="hot">en</b> rot<b class="hot">en</b> Ball',48,86,6,.8]]]]},
+{id:'dop',n:'Doppelte Buchstaben',ic:'👯',col:'#c93a8a',gen:gDop,rule:'Klingt der Vokal kurz? Dann kommen danach zwei gleiche Mitlaute.',ex:['kommen','gewinnen','konnte','wollte','hatte'],film:[
+ ['Bibi hört ein Wort: gewinnen. Klingt das i lang oder kurz?','stage',[['B',30,60,24,'hop',0],['🏆',68,48,20,'pop',.5]],[['gewi…en',62,86,6,1]]],
+ ['Es klingt kurz! Ein kurzer Vokal ist so schnell. Er braucht zwei Fänger.','sky',[['💨',24,48,18,'left',0],['🧤',60,52,16,'pop',.6],['🧤',78,52,16,'pop',.9]],[['i',40,48,9,.2]]],
+ ['Darum: gewinnen mit zwei n. Kommen mit zwei m. Hatte mit zwei t.','school',[['B',50,42,20,'hop',0]],[['gewi<b class="hot">nn</b>en',20,80,5.2,.4],['ko<b class="hot">mm</b>en',50,80,5.2,1],['ha<b class="hot">tt</b>e',79,80,5.2,1.6]]],
+ ['Tipp: Klatsch das Wort. Ge, win, nen. Du hörst das n zweimal!','stage',[['👏',50,44,26,'hop',0]],[['ge',26,84,6,.3],['win',50,84,6,.8],['nen',74,84,6,1.3]]]]},
+{id:'rede',n:'Wer sagt was?',ic:'💬',col:'#8a4dff',gen:gRede,rule:'Was jemand sagt, steht zwischen „ unten und “ oben. Nach „sagt“ kommt ein Doppelpunkt.',ex:['Mia sagt: „Ich komme.“','„Ich komme“, sagt Mia.','„Kommst du?“, fragt Mia.','Vergiss nie ? und !'],film:[
+ ['Bibi spricht! Aber wie schreibt man das?','school',[['B',30,58,26,'hop',0],['💬',66,36,24,'pop',.6]],[['Hallo!',66,33,5.5,1]]],
+ ['Zuerst: Bibi sagt, Doppelpunkt. Dann öffnen wir unten, und schließen oben.','school',[['B',14,40,18,'',0]],[['Bibi sagt<b class="hot">:</b> <b class="hot">„</b>Hallo!<b class="hot">“</b>',55,66,7,.5]]],
+ ['Es geht auch umgekehrt. Dann kommt nach dem Zeichen oben ein Komma.','school',[['B',14,40,18,'hop',0]],[['<b class="hot">„</b>Ich komme<b class="hot">“,</b> sagt Bibi.',55,66,6.4,.5]]],
